@@ -27,7 +27,30 @@ export interface Place {
   category_id: number;
   category_name: string;
   activity_id?: number;
+  url?: string;
+  /** Commute destinations (activity "work") only: 1-km cell or bundled traffic cell (VZ). */
+  kind?: 'cell' | 'vz';
+  /** Commute destinations only: commuters of the selected area to this destination. */
+  commuters?: number;
+  /** Commute destinations only: share of the selected area's routed commuters. */
+  share?: number;
+  /** Commute destinations only, keyed by profile id: router time and reachable share. */
+  travel_times?: Record<string, { seconds: number | null; reachable_share: number }>;
+  /** Commute destinations only: outline of the destination area (GeoJSON). */
+  area?: GeoJSON.Geometry | null;
   [key: string]: any;
+}
+
+/** Commute summary of an activity (activity "work" only). */
+export interface CommuteSummary {
+  /** Routed commuters of the selected area. */
+  commuters: number;
+  /** Commuters beyond the routing range (not routed, not shown). */
+  long_distance_commuters: number;
+  /** Number of destinations of the selected area. */
+  destinations: number;
+  /** Share of the routed commuters going to the listed places. */
+  shown_share: number;
 }
 
 export interface CategoryData {
@@ -41,6 +64,7 @@ export interface CategoryData {
     score: number;
     index: number;
   };
+  commute?: CommuteSummary;
 }
 
 export interface PlacesResponse {
@@ -123,6 +147,7 @@ export class PlacesService {
           role_hint: entry.role_hint === 'primary' || entry.role_hint === 'substitute'
             ? entry.role_hint
             : undefined,
+          commute: this.mapCommute(entry.commute),
           activityScore:
             entry.activityScore && typeof entry.activityScore === 'object'
               ? {
@@ -188,7 +213,29 @@ export class PlacesService {
       category_name: displayName,
       activity_id: activityId,
       url: item.url,
+      ...(item.commuters != null
+        ? {
+            kind: item.kind,
+            commuters: Number(item.commuters),
+            share: Number(item.share ?? 0),
+            travel_times:
+              item.travel_times && typeof item.travel_times === 'object' ? item.travel_times : {},
+            area: item.area && typeof item.area === 'object' ? item.area : null,
+          }
+        : {}),
     }));
+  }
+
+  private mapCommute(commute: any): CommuteSummary | undefined {
+    if (!commute || typeof commute !== 'object') {
+      return undefined;
+    }
+    return {
+      commuters: Number(commute.commuters ?? 0),
+      long_distance_commuters: Number(commute.long_distance_commuters ?? 0),
+      destinations: Number(commute.destinations ?? 0),
+      shown_share: Number(commute.shown_share ?? 0),
+    };
   }
 
   /**

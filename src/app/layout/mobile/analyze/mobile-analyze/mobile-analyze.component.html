@@ -174,8 +174,13 @@
           <div class="places-summary mb-2 shrink-0 text-[var(--primary-color)]">
             <p class="text-sm leading-snug m-0">
               <span class="inline-block w-3 h-3 mr-1.5 rounded-full border-2 border-white bg-[var(--secondary-color)] align-[-0.1rem]" aria-hidden="true"></span>
-              {{ (placesFeatureName() ? 'analyze.placesDialog.focusSummary' : 'analyze.placesDialog.focusSummaryNoPlace')
-                  | translate: { activity: focus.name, place: placesFeatureName() } }}
+              @if (focus.commute) {
+                {{ (placesFeatureName() ? 'analyze.placesDialog.commute.summary' : 'analyze.placesDialog.commute.summaryNoPlace')
+                    | translate: { activity: focus.name, place: placesFeatureName() } }}
+              } @else {
+                {{ (placesFeatureName() ? 'analyze.placesDialog.focusSummary' : 'analyze.placesDialog.focusSummaryNoPlace')
+                    | translate: { activity: focus.name, place: placesFeatureName() } }}
+              }
             </p>
             <button
               type="button"
@@ -184,6 +189,15 @@
               {{ (placesScoreMode() ? 'analyze.placesDialog.focusTime' : 'analyze.placesDialog.focusRating') | translate }}:
               <strong [style.color]="placesMetricTextColor(focus.score, focus.index)">{{ placesMetricLabel(focus.score, focus.index) }}</strong>
             </button>
+            @if (focus.commute; as commute) {
+              <p class="text-xs opacity-75 m-0 mt-1.5">
+                {{ 'analyze.placesDialog.commute.shown' | translate: commuteParams(commute) }}
+                @if (commute.long_distance_commuters >= 0.5) {
+                  {{ 'analyze.placesDialog.commute.longDistance' | translate: commuteParams(commute) }}
+                }
+                {{ 'analyze.placesDialog.commute.precision' | translate }}
+              </p>
+            }
             <p class="text-xs opacity-75 m-0 mt-1.5">{{ 'analyze.placesDialog.focusHintMobile' | translate }}</p>
           </div>
         }

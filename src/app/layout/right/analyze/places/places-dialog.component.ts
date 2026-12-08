@@ -3,7 +3,7 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dial
 import { SharedModule } from '../../../../shared/shared.module';
 import { CommonModule } from '@angular/common';
 import { Map as MapLibreMap, NavigationControl, FullscreenControl, Popup, GeoJSONSource, Marker } from 'maplibre-gl';
-import { PlacesService, Place } from '../../../../services/places.service';
+import { PlacesService, Place, CommuteSummary } from '../../../../services/places.service';
 import { MapService } from '../../../../services/map.service';
 import { findBasemapLabelsBeforeId } from '../../../../services/basemap-style';
 import { firstValueFrom, catchError, of } from 'rxjs';
@@ -22,6 +22,14 @@ import {
   applyPlacesFocus,
   placesCirclePaint,
 } from '../../../../shared/places-map/places-map-focus';
+import {
+  commutePointProperties,
+  commuteSummaryParams,
+  ensurePlacesAreaLayers,
+  maxCommuters,
+  placePopupHtml,
+  safeExternalUrl,
+} from '../../../../shared/places-map/commute-places';
 
 export interface PlacesDialogData {
   featureType: 'municipality' | 'hexagon' | 'county' | 'state';
@@ -78,7 +86,7 @@ export class PlacesDialogComponent implements OnInit, OnDestroy, AfterViewInit {
   private popup?: Popup;
   private areaLabel?: Marker;
   private places: Place[] = [];
-  private categoryData: Array<{ name: string; weight: number; score: number; index: number; places: Place[]; activity_id?: number }> = [];
+  private categoryData: Array<{ name: string; weight: number; score: number; index: number; places: Place[]; activity_id?: number; commute?: CommuteSummary }> = [];
   private categoryColors = new Map<string, string>();
   categoryLegendItems: Array<{
     name: string;
@@ -187,6 +195,7 @@ export class PlacesDialogComponent implements OnInit, OnDestroy, AfterViewInit {
             score: cat.activityScore?.score ?? 0,
             index: cat.activityScore?.index ?? 0,
             activity_id: cat.activity_id,
+            commute: cat.commute,
             places: cat.places.filter(p => p.lat !== 0 && p.lon !== 0 && !isNaN(p.lat) && !isNaN(p.lon))
           }))
           .sort((a, b) => b.weight - a.weight); // Sort by weight descending, but keep all
@@ -378,6 +387,7 @@ export class PlacesDialogComponent implements OnInit, OnDestroy, AfterViewInit {
   private buildCategoryGeoJson(
     category: { name: string; places: Place[]; activity_id?: number; score: number; index: number }
   ) {
+    const max = maxCommuters(category.places);
     return {
       type: 'FeatureCollection' as const,
       features: category.places.map((place) => ({
@@ -394,6 +404,7 @@ export class PlacesDialogComponent implements OnInit, OnDestroy, AfterViewInit {
           url: place['url'] || null,
           score: category.score,
           index: category.index,
+          ...commutePointProperties(place, max),
         },
       })),
     };
@@ -442,6 +453,8 @@ export class PlacesDialogComponent implements OnInit, OnDestroy, AfterViewInit {
       this.map.setLayoutProperty(circleLayerId, 'visibility', 'visible');
       this.applyMarkerHighlightStyles();
     }
+    // Commute destinations: their 1-km cell / traffic cell below the dots.
+    ensurePlacesAreaLayers(this.map, category.name, category.places, circleLayerId);
   }
 
   private setCategoryLayersVisibility(categoryName: string, visible: boolean): void {
@@ -473,6 +486,16 @@ export class PlacesDialogComponent implements OnInit, OnDestroy, AfterViewInit {
   /** Activity currently shown in colour on the map (for the summary line). */
   get focusedActivity(): (typeof this.categoryLegendItems)[number] | undefined {
     return this.categoryLegendItems.find((item) => item.name === this.highlightedActivityName);
+  }
+
+  /** Commute summary of the activity in focus (activity "work" only). */
+  get focusedCommute(): CommuteSummary | undefined {
+    return this.categoryData.find((cat) => cat.name === this.highlightedActivityName)?.commute;
+  }
+
+  /** Formatted numbers for the commute summary text. */
+  commuteParams(commute: CommuteSummary): Record<string, string> {
+    return commuteSummaryParams(commute, this.translate);
   }
 
   private applyEffectiveHighlight(): void {
@@ -595,6 +618,7 @@ export class PlacesDialogComponent implements OnInit, OnDestroy, AfterViewInit {
         console.error(`Error adding layer for ${category.name}:`, error);
       }
     });
+    this.applyMarkerHighlightStyles();
   }
 
   toggleCategoryLegendExpanded(): void {
@@ -678,22 +702,9 @@ export class PlacesDialogComponent implements OnInit, OnDestroy, AfterViewInit {
           return;
         }
 
-        const properties = pendingPopupFeature.properties;
-        const unnamedText = this.translate.instant('map.popup.unnamed');
-        const notAvailableText = this.translate.instant('map.popup.notAvailable');
-        const name = properties['name'] || unnamedText;
-        const categoryName = properties['category_name'] || notAvailableText;
-
-        const popupContent = `
-          <div>
-            <div style="font-weight: 600; margin-bottom: 4px;">${name}</div>
-            <div style="font-size: 12px; color: #666;">${categoryName}</div>
-          </div>
-        `;
-
         this.popup
           .setLngLat(pendingPopupLngLat)
-          .setHTML(popupContent)
+          .setHTML(placePopupHtml(pendingPopupFeature.properties, this.translate))
           .addTo(this.map);
       }, HOVER_POPUP_DEBOUNCE_MS);
     });
@@ -711,7 +722,7 @@ export class PlacesDialogComponent implements OnInit, OnDestroy, AfterViewInit {
 
       const feature = e.features[0];
       const properties = feature.properties;
-      const url = properties['url'];
+      const url = safeExternalUrl(properties['url']);
 
       if (url) {
         window.open(url, '_blank', 'noopener,noreferrer');
