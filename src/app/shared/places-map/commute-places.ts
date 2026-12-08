@@ -78,7 +78,7 @@ export function placePopupHtml(
     properties['category_name'] || translate.instant('map.popup.notAvailable'),
   );
   const lines = [
-    `<div style="font-weight:600;margin-bottom:4px;">${name}</div>`,
+    `<div style="font-weight:600;margin-bottom:4px;color:#222;">${name}</div>`,
     `<div style="font-size:12px;color:#666;">${activity}</div>`,
   ];
   if (properties['commuters'] != null) {
