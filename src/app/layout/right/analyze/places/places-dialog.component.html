@@ -18,8 +18,13 @@
       <div class="places-summary mb-3 shrink-0">
         <p class="places-summary__text">
           <span class="places-summary__dot" aria-hidden="true"></span>
-          {{ (data.featureName ? 'analyze.placesDialog.focusSummary' : 'analyze.placesDialog.focusSummaryNoPlace')
-              | translate: { activity: focus.name, place: data.featureName } }}
+          @if (focusedCommute) {
+            {{ (data.featureName ? 'analyze.placesDialog.commute.summary' : 'analyze.placesDialog.commute.summaryNoPlace')
+                | translate: { activity: focus.name, place: data.featureName } }}
+          } @else {
+            {{ (data.featureName ? 'analyze.placesDialog.focusSummary' : 'analyze.placesDialog.focusSummaryNoPlace')
+                | translate: { activity: focus.name, place: data.featureName } }}
+          }
           <button
             type="button"
             class="places-summary__rating"
@@ -29,6 +34,15 @@
             <strong [style.color]="getPlacesMetricTextColor(focus.score, focus.index)">{{ metricLabel(focus.score, focus.index) }}</strong>
           </button>
         </p>
+        @if (focusedCommute; as commute) {
+          <p class="places-summary__hint">
+            {{ 'analyze.placesDialog.commute.shown' | translate: commuteParams(commute) }}
+            @if (commute.long_distance_commuters >= 0.5) {
+              {{ 'analyze.placesDialog.commute.longDistance' | translate: commuteParams(commute) }}
+            }
+            {{ 'analyze.placesDialog.commute.precision' | translate }}
+          </p>
+        }
         <p class="places-summary__hint">{{ 'analyze.placesDialog.focusHint' | translate }}</p>
       </div>
     }

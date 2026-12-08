@@ -1,5 +1,6 @@
 import { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { findBasemapLabelsBeforeId } from '../../services/basemap-style';
+import { applyPlacesAreaFocus } from './commute-places';
 
 /**
  * Shared styling for the places maps (desktop dialog and mobile analyze sheet).
@@ -24,8 +25,18 @@ export function placesCircleLayerId(activityName: string): string {
   return `places-circles-${activityName}`;
 }
 
-const RADIUS_NORMAL = ['interpolate', ['linear'], ['zoom'], 5, 6, 10, 9, 14, 12];
-const RADIUS_FOCUSED = ['interpolate', ['linear'], ['zoom'], 5, 8, 10, 12, 14, 16];
+/**
+ * Dot size factor: commute destinations carry `size` (0..1, by commuters) and range from
+ * 0.6x to 1.6x of the normal radius; all other places keep 1x.
+ */
+const SIZE_FACTOR = ['case', ['has', 'size'], ['+', 0.6, ['*', 1.0, ['get', 'size']]], 1];
+
+function radius(stops: ReadonlyArray<[number, number]>): unknown[] {
+  return ['interpolate', ['linear'], ['zoom'], ...stops.flatMap(([zoom, r]) => [zoom, ['*', r, SIZE_FACTOR]])];
+}
+
+const RADIUS_NORMAL = radius([[5, 6], [10, 9], [14, 12]]);
+const RADIUS_FOCUSED = radius([[5, 8], [10, 12], [14, 16]]);
 const RADIUS_DIMMED = ['interpolate', ['linear'], ['zoom'], 5, 3, 10, 4.5, 14, 6];
 
 /** Paint for a newly added circle layer, matching the current focus. */
@@ -52,6 +63,7 @@ export function applyPlacesFocus(
       map.setPaintProperty(layerId, property, value);
     }
   }
+  applyPlacesAreaFocus(map, activities, focused);
   // Draw the focused activity above the grey dots (directly below the basemap labels).
   const focusedLayerId = focused ? placesCircleLayerId(focused) : null;
   if (focusedLayerId && map.getLayer(focusedLayerId)) {

@@ -28,7 +28,8 @@ import {
 } from '../../../../services/analyze.service';
 import type { AllCategoriesDialogData } from '../../../right/analyze/overlay/all-categories-dialog.component';
 import type { PlacesDialogData } from '../../../right/analyze/places/places-dialog.component';
-import { PlacesService } from '../../../../services/places.service';
+import { CommuteSummary, PlacesService } from '../../../../services/places.service';
+import { commuteSummaryParams } from '../../../../shared/places-map/commute-places';
 import { MapService } from '../../../../services/map.service';
 import { openInfoDialog, openLegendInfoDialog } from '../../../../shared/info-overlay/open-info-dialog';
 import {
@@ -429,6 +430,11 @@ export class MobileAnalyzeComponent implements OnDestroy {
 
 
   /** Grade ("B+") or travel time ("12.3 min") of an activity, for the places summary. */
+  /** Formatted numbers for the commute summary text. */
+  commuteParams(commute: CommuteSummary): Record<string, string> {
+    return commuteSummaryParams(commute, this.translate);
+  }
+
   placesMetricLabel(score: number, index: number): string {
     return this.placesScoreMode()
       ? `${(score / 60).toFixed(1)} ${this.translate.instant('map.popup.minutes')}`

@@ -8,7 +8,7 @@ import {
 } from 'maplibre-gl';
 import { firstValueFrom, catchError, of } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
-import { PlacesService, Place } from '../../services/places.service';
+import { PlacesService, Place, CommuteSummary } from '../../services/places.service';
 import { MapService } from '../../services/map.service';
 import { findBasemapLabelsBeforeId } from '../../services/basemap-style';
 import type { PlacesDialogData } from '../right/analyze/places/places-dialog.component';
@@ -22,6 +22,13 @@ import {
   applyPlacesFocus,
   placesCirclePaint,
 } from '../../shared/places-map/places-map-focus';
+import {
+  commutePointProperties,
+  ensurePlacesAreaLayers,
+  maxCommuters,
+  placePopupHtml,
+  safeExternalUrl,
+} from '../../shared/places-map/commute-places';
 
 export interface CategoryLegendItem {
   name: string;
@@ -32,6 +39,8 @@ export interface CategoryLegendItem {
   score: number;
   index: number;
   activity_id?: number;
+  /** Commute summary (activity "work" only). */
+  commute?: CommuteSummary;
 }
 
 export interface MobilePlacesMapState {
@@ -58,6 +67,7 @@ export class MobilePlacesMap {
     index: number;
     places: Place[];
     activity_id?: number;
+    commute?: CommuteSummary;
   }> = [];
   private categoryColors = new Map<string, string>();
   private pendingFeatureShape: unknown = null;
@@ -151,6 +161,7 @@ export class MobilePlacesMap {
             score: cat.activityScore?.score ?? 0,
             index: cat.activityScore?.index ?? 0,
             activity_id: cat.activity_id,
+            commute: cat.commute,
             places: cat.places.filter(
               (p) => p.lat !== 0 && p.lon !== 0 && !isNaN(p.lat) && !isNaN(p.lon),
             ),
@@ -251,6 +262,7 @@ export class MobilePlacesMap {
         score: category.score,
         index: category.index,
         activity_id: category.activity_id,
+        commute: category.commute,
       });
     });
 
@@ -410,6 +422,7 @@ export class MobilePlacesMap {
         console.error(`Error adding layer for ${category.name}:`, err);
       }
     });
+    this.applyMarkerHighlightStyles();
   }
 
   private ensureCategoryLayers(
@@ -435,6 +448,7 @@ export class MobilePlacesMap {
       this.map.removeLayer(labelLayerId);
     }
 
+    const max = maxCommuters(category.places);
     const geoJsonData = {
       type: 'FeatureCollection' as const,
       features: category.places.map((place) => ({
@@ -450,6 +464,7 @@ export class MobilePlacesMap {
           category_name:
             place.category_name || this.translate.instant('map.popup.notAvailable'),
           url: place['url'] || null,
+          ...commutePointProperties(place, max),
         },
       })),
     };
@@ -476,6 +491,8 @@ export class MobilePlacesMap {
       this.map.setLayoutProperty(circleLayerId, 'visibility', 'visible');
       this.applyMarkerHighlightStyles();
     }
+    // Commute destinations: their 1-km cell / traffic cell below the dots.
+    ensurePlacesAreaLayers(this.map, category.name, category.places, circleLayerId);
   }
 
   private applyMarkerHighlightStyles(): void {
@@ -576,17 +593,13 @@ export class MobilePlacesMap {
           return;
         }
 
-        const properties = pendingPopupFeature.properties as Record<string, string>;
-        const name =
-          properties['name'] || this.translate.instant('map.popup.unnamed');
-        const categoryName =
-          properties['category_name'] ||
-          this.translate.instant('map.popup.notAvailable');
-
         this.popup
           .setLngLat(pendingPopupLngLat)
           .setHTML(
-            `<div><div style="font-weight:600;margin-bottom:4px;">${name}</div><div style="font-size:12px;color:#666;">${categoryName}</div></div>`,
+            placePopupHtml(
+              (pendingPopupFeature.properties ?? {}) as Record<string, unknown>,
+              this.translate,
+            ),
           )
           .addTo(this.map);
       }, HOVER_POPUP_DEBOUNCE_MS);
@@ -603,7 +616,7 @@ export class MobilePlacesMap {
         return;
       }
       const properties = e.features[0].properties as Record<string, string>;
-      const url = properties['url'];
+      const url = safeExternalUrl(properties['url']);
       if (url) {
         window.open(url, '_blank', 'noopener,noreferrer');
       }

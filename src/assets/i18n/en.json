@@ -102,7 +102,20 @@
       "focusTime": "Mobility time",
       "focusHint": "Choose an activity on the right to highlight its places in color. Grey dots belong to the other activities.",
       "focusHintMobile": "Choose an activity below to highlight its places in color. Grey dots belong to the other activities.",
-      "selectedArea": "Selected place"
+      "selectedArea": "Selected place",
+      "commute": {
+        "summary": "Commute destinations for “{{activity}}” from {{place}}.",
+        "summaryNoPlace": "Commute destinations for “{{activity}}” from the selected place.",
+        "shown": "Shown: the main destinations of {{shown}} % of {{commuters}} commuters ({{destinations}} destinations in total).",
+        "longDistance": "{{longDistance}} long-distance commuters are not included.",
+        "precision": "Workplaces are only known per 1 km cell or traffic cell (dashed areas), not per company. Dot size = number of commuters.",
+        "commuters": "approx. {{commuters}} commuters ({{share}} %)",
+        "time": "Travel time: {{minutes}} min",
+        "fastestTime": "Shortest travel time: {{minutes}} min",
+        "partlyReachable": "Only {{share}} % of trips reachable",
+        "precisionCell": "Destination: 1 km cell. The dot is only the routing target, not the workplace.",
+        "precisionVz": "Destination: traffic cell (distant workplaces bundled). The dot is only the routing target."
+      }
     },
     "composition": {
       "title": "Composition",

@@ -102,7 +102,20 @@
       "focusTime": "Mobilitätszeit",
       "focusHint": "Wähle rechts eine Aktivität, um ihre Orte farbig hervorzuheben. Graue Punkte gehören zu den anderen Aktivitäten.",
       "focusHintMobile": "Wähle unten eine Aktivität, um ihre Orte farbig hervorzuheben. Graue Punkte gehören zu den anderen Aktivitäten.",
-      "selectedArea": "Gewählter Ort"
+      "selectedArea": "Gewählter Ort",
+      "commute": {
+        "summary": "Pendelziele für „{{activity}}“ von {{place}} aus.",
+        "summaryNoPlace": "Pendelziele für „{{activity}}“ vom gewählten Ort aus.",
+        "shown": "Gezeigt: die wichtigsten Ziele von {{shown}} % der {{commuters}} Pendler:innen ({{destinations}} Ziele insgesamt).",
+        "longDistance": "{{longDistance}} Fernpendler:innen sind nicht berechnet.",
+        "precision": "Arbeitsorte sind nur auf 1-km-Zellen bzw. Verkehrszellen genau bekannt (gestrichelte Flächen), nicht je Betrieb. Punktgröße = Zahl der Pendler:innen.",
+        "commuters": "ca. {{commuters}} Pendler:innen ({{share}} %)",
+        "time": "Reisezeit: {{minutes}} min",
+        "fastestTime": "Kürzeste Reisezeit: {{minutes}} min",
+        "partlyReachable": "Nur {{share}} % der Wege erreichbar",
+        "precisionCell": "Ziel: 1-km-Zelle. Der Punkt ist nur der Zielpunkt des Routings, nicht der Arbeitsplatz.",
+        "precisionVz": "Ziel: Verkehrszelle (weiter entfernte Arbeitsorte gebündelt). Der Punkt ist nur der Zielpunkt des Routings."
+      }
     },
     "composition": {
       "title": "Zusammensetzung",
