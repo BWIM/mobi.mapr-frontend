@@ -77,6 +77,8 @@
           </div>
         </div>
       } @else {
+        <!-- Mode pickers for both maps (also the "transport modes" tour target while comparing) -->
+        <div class="space-y-6" data-tour="transport-modes map-compare-modes">
         <div class="space-y-2">
           <h3 class="text-sm font-semibold text-[var(--primary-color)] mb-2">{{ 'left.mapCompare.leftMap' | translate }}</h3>
           <div class="flex items-center gap-2 flex-wrap">
@@ -131,6 +133,7 @@
             }
           </div>
         </div>
+        </div>
         @if (canUseDifferenceView()) {
           <div class="flex items-center justify-between gap-2 pt-2">
             <span class="text-sm font-semibold text-[var(--primary-color)]">{{ 'left.mapCompare.differenceView' | translate }}</span>
@@ -156,6 +159,7 @@
         <div class="space-y-2">
           <button
             type="button"
+            data-tour="map-compare-toggle"
             class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border transition-all duration-200 w-full font-medium"
             [style.background-color]="isMapCompareMode() ? 'var(--primary-color)' : 'var(--background-color)'"
             [style.color]="isMapCompareMode() ? 'var(--background-color)' : 'var(--primary-color)'"
