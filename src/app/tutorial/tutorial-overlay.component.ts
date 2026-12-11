@@ -291,9 +291,9 @@ function raiseToTop(element: HTMLElement): void {
   }
 }
 
-/** First element with the given `data-tour` marker that is actually rendered (desktop and mobile layouts both exist in the DOM). */
+/** First element with the given `data-tour` marker (an element may carry several, space-separated) that is actually rendered (desktop and mobile layouts both exist in the DOM). */
 function findVisibleTarget(name: string): HTMLElement | null {
-  const candidates = document.querySelectorAll<HTMLElement>(`[data-tour="${name}"]`);
+  const candidates = document.querySelectorAll<HTMLElement>(`[data-tour~="${name}"]`);
   for (const candidate of Array.from(candidates)) {
     const rect = candidate.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {

@@ -9,15 +9,16 @@ import {
 } from '../shared/services/feature-selection.service';
 import { featureRefFromFeature } from '../url-state/url-params';
 import { ShareAccessService } from '../services/share-access.service';
+import { FilterConfigService } from '../services/filter-config.service';
 
 /**
  * Bump to show the tour again to everyone who has already seen it
  * (e.g. after a redesign that moves the highlighted elements).
  */
-export const TUTORIAL_VERSION = 1;
+export const TUTORIAL_VERSION = 2;
 
 /** User actions a step can wait for. */
-export type TutorialAction = 'pick-place' | 'open-activities' | 'open-places';
+export type TutorialAction = 'pick-place' | 'open-activities' | 'open-places' | 'enable-map-compare';
 
 /**
  * Implemented by dialogs whose opening completes a tutorial step. A marker property (rather than
@@ -86,6 +87,7 @@ export class TutorialService {
   private mobileUi = inject(MobileUiService);
   private dialog = inject(MatDialog);
   private shareAccess = inject(ShareAccessService);
+  private filterConfig = inject(FilterConfigService);
 
   readonly steps: readonly TutorialStep[] = [
     { id: 'welcome', key: 'tutorial.steps.welcome' },
@@ -101,6 +103,24 @@ export class TutorialService {
       target: 'transport-modes',
       interactive: true,
       layout: { leftPanel: true, mobileFilter: true },
+    },
+    {
+      id: 'map-compare',
+      key: 'tutorial.steps.mapCompare',
+      target: 'map-compare-toggle',
+      interactive: true,
+      awaitsAction: 'enable-map-compare',
+      layout: { leftPanel: true, mobileFilter: true },
+      // Already in compare mode: go straight to picking the modes per map.
+      showIf: () => this.filterConfig.canUseMapCompare() && !this.filterConfig.isMapCompareMode(),
+    },
+    {
+      id: 'map-compare-modes',
+      key: 'tutorial.steps.mapCompareModes',
+      target: 'map-compare-modes',
+      interactive: true,
+      layout: { leftPanel: true, mobileFilter: true },
+      showIf: () => this.filterConfig.canUseMapCompare() && this.filterConfig.isMapCompareMode(),
     },
     {
       id: 'analyze',
@@ -130,7 +150,7 @@ export class TutorialService {
       awaitsAction: 'open-activities',
       compactOnMobile: true,
       layout: { rightPanel: true, mobileFilter: false, closeDialogs: true, mobileAnalyzeMain: true },
-      showIf: () => this.hasDetailFeature(),
+      showIf: () => this.hasDetailFeature() && !this.hasSingleActivity(),
     },
     {
       id: 'activity',
@@ -141,7 +161,19 @@ export class TutorialService {
       mobilePlacement: 'bottom',
       compactOnMobile: true,
       result: { key: 'tutorial.steps.places', target: 'places-map' },
-      showIf: () => this.shareAccess.canUsePlaces() && this.hasDetailFeature(),
+      showIf: () => this.shareAccess.canUsePlaces() && this.hasDetailFeature() && !this.hasSingleActivity(),
+    },
+    {
+      // Projects with a single activity have no activity list: the analysis offers the places map directly.
+      id: 'open-places-map',
+      key: 'tutorial.steps.openPlacesMap',
+      target: 'open-places-map',
+      interactive: true,
+      awaitsAction: 'open-places',
+      compactOnMobile: true,
+      layout: { rightPanel: true, mobileFilter: false, closeDialogs: true, mobileAnalyzeMain: true },
+      result: { key: 'tutorial.steps.places', target: 'places-map' },
+      showIf: () => this.hasSingleActivity() && this.hasDetailFeature(),
     },
     {
       id: 'stats',
@@ -216,6 +248,12 @@ export class TutorialService {
       const action = (ref.componentInstance as Partial<TutorialActionDialog> | null)?.tutorialOpenAction;
       if (action) {
         this.notifyAction(action);
+      }
+    });
+
+    effect(() => {
+      if (this.filterConfig.isMapCompareMode()) {
+        untracked(() => this.notifyAction('enable-map-compare'));
       }
     });
 
@@ -327,6 +365,11 @@ export class TutorialService {
     }
     const feature = this.featureSelection.getCurrentMapLibreFeature();
     return feature !== null && isDetailFeature(feature);
+  }
+
+  /** Project with exactly one activity: the analysis shows a "places map" button instead of an activity list. */
+  private hasSingleActivity(): boolean {
+    return this.shareAccess.canUsePlaces() && !this.filterConfig.hasCategories();
   }
 
   private isVisible(step: TutorialStep): boolean {

@@ -1041,6 +1041,15 @@
         "title": "Transport modes",
         "text": "Choose which means of transport are taken into account: walking, cycling, public transport or car. The map updates right away – give it a try!"
       },
+      "mapCompare": {
+        "title": "Compare transport modes",
+        "text": "You can compare two maps side by side, e.g. public transport versus car. Click on “Compare maps” to turn on the comparison mode.",
+        "textMobile": "You can compare two maps side by side, e.g. public transport versus car. Tap on “Compare maps” to turn on the comparison mode."
+      },
+      "mapCompareModes": {
+        "title": "Transport modes per map",
+        "text": "Now choose which transport modes count for the left and the right map. Use “Exit comparison” to go back to a single map at any time."
+      },
       "analyze": {
         "title": "Analyze a place",
         "text": "Zoom into the map until the municipalities or the small hexagons appear. Then click on one of them to see how its rating comes about.",
@@ -1060,6 +1069,11 @@
         "title": "Choose an activity",
         "text": "Each bar is one activity, e.g. supermarket or doctor. Click on one of them to see the actual places on a map.",
         "textMobile": "Each bar is one activity, e.g. supermarket or doctor. Tap on one of them to see the actual places on a map."
+      },
+      "openPlacesMap": {
+        "title": "Open the places map",
+        "text": "Click on “Open places map” to see the actual places of this activity on a map.",
+        "textMobile": "Tap on “View places on map” to see the actual places of this activity on a map."
       },
       "places": {
         "title": "The places map",

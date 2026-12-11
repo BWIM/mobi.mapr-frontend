@@ -1041,6 +1041,15 @@
         "title": "Verkehrsmittel",
         "text": "Wähle, welche Verkehrsmittel berücksichtigt werden: zu Fuß, Fahrrad, ÖPNV oder Auto. Die Karte aktualisiert sich sofort – probier es aus!"
       },
+      "mapCompare": {
+        "title": "Verkehrsmittel vergleichen",
+        "text": "Du kannst zwei Karten nebeneinander vergleichen, z. B. ÖPNV gegen Auto. Klicke auf „Verkehrsmittel vergleichen“, um den Vergleichsmodus zu aktivieren.",
+        "textMobile": "Du kannst zwei Karten nebeneinander vergleichen, z. B. ÖPNV gegen Auto. Tippe auf „Verkehrsmittel vergleichen“, um den Vergleichsmodus zu aktivieren."
+      },
+      "mapCompareModes": {
+        "title": "Verkehrsmittel je Karte",
+        "text": "Wähle jetzt für die linke und die rechte Karte aus, welche Verkehrsmittel berücksichtigt werden. Mit „Vergleich beenden“ kehrst du jederzeit zur einzelnen Karte zurück."
+      },
       "analyze": {
         "title": "Einen Ort analysieren",
         "text": "Zoome in die Karte hinein, bis die Gemeinden oder die kleinen Hexagone erscheinen. Klicke dann auf eine davon, um zu sehen, wie ihre Bewertung zustande kommt.",
@@ -1060,6 +1069,11 @@
         "title": "Eine Aktivität wählen",
         "text": "Jeder Balken ist eine Aktivität, z. B. Supermarkt oder Arztpraxis. Klicke auf eine davon, um die konkreten Orte auf einer Karte zu sehen.",
         "textMobile": "Jeder Balken ist eine Aktivität, z. B. Supermarkt oder Arztpraxis. Tippe auf eine davon, um die konkreten Orte auf einer Karte zu sehen."
+      },
+      "openPlacesMap": {
+        "title": "Die Orte-Karte öffnen",
+        "text": "Klicke auf „Ortskarte öffnen“, um die konkreten Orte dieser Aktivität auf einer Karte zu sehen.",
+        "textMobile": "Tippe auf „Orte auf der Karte anzeigen“, um die konkreten Orte dieser Aktivität auf einer Karte zu sehen."
       },
       "places": {
         "title": "Die Orte-Karte",
