@@ -576,7 +576,6 @@
       "states": "Bundesländer",
       "statesDescription": "Bundesländer ermöglichen es dir, Regionen auf der Karte zu filtern. Während dies die Daten überhaupt nicht beeinflusst, ermöglicht es einen besseren Vergleich sowie die Filterung der Top-100-Rankings.",
       "filterButton": "Filtern",
-      "resetButton": "Filter zurücksetzen",
       "infoTabs": {
         "general": "Allgemein",
         "generalContent": {
@@ -710,7 +709,8 @@
         }
       }
     },
-    "createdOn": "Erstellt am"
+    "createdOn": "Erstellt am",
+    "resetView": "Alle Filter und Auswahlen zurücksetzen"
   },
   "filterDialog": {
     "title": "Filter konfigurieren",

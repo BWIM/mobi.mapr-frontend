@@ -51,4 +51,10 @@ export class FeatureSelectionService {
   clearComparison() {
     this.selectedMapLibreFeature2Source.next(null);
   }
+
+  /** Drops both selected features (e.g. when another project is opened or the view is reset). */
+  clearAll() {
+    this.selectedMapLibreFeature2Source.next(null);
+    this.setSelectedMapLibreFeature(null);
+  }
 } 

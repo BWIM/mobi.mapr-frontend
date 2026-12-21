@@ -2,6 +2,7 @@ import { Component, inject, OnInit, OnDestroy, computed, signal, DestroyRef, Cha
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProjectsService } from '../../services/project.service';
 import { FilterConfigService } from '../../services/filter-config.service';
+import { ProjectNavigationService } from '../../services/project-navigation.service';
 import { DashboardSessionService } from '../../services/dashboard-session.service';
 import { AuthService } from '../../auth/auth.service';
 import { SharedModule } from '../../shared/shared.module';
@@ -27,6 +28,7 @@ import { GRADE_LETTERS, GRADE_THRESHOLDS, SUB_GRADES, getGradeLetterColor } from
 export class LeftComponent implements OnInit, OnDestroy {
   private projectService = inject(ProjectsService);
   private filterConfigService = inject(FilterConfigService);
+  private projectNavigation = inject(ProjectNavigationService);
   private dashboardSessionService = inject(DashboardSessionService);
   private authService = inject(AuthService);
   private destroyRef = inject(DestroyRef);
@@ -355,8 +357,12 @@ export class LeftComponent implements OnInit, OnDestroy {
     void this.filterConfigService.openFilterDialog();
   }
 
-  resetFilters() {
-    this.filterConfigService.resetAdvancedFilters();
+  /** The reset button is only active once something differs from the project's defaults. */
+  readonly canResetProjectView = this.projectNavigation.isProjectViewModified;
+
+  /** Resets the whole project view: filters, legend, layer, compare view and selected features. */
+  resetProjectView() {
+    this.projectNavigation.resetProjectView();
   }
 
   openLegendInfoDialog(): void {

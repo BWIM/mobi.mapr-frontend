@@ -576,7 +576,6 @@
       "states": "States",
       "statesDescription": "States allow you to filter for regions on the map. While this does not influence the data at all, it allows for better comparison, as well as filtering the Top rankings.",
       "filterButton": "Filter",
-      "resetButton": "Reset Filters",
       "infoTabs": {
         "general": "General",
         "generalContent": {
@@ -710,7 +709,8 @@
         }
       }
     },
-    "createdOn": "Created on"
+    "createdOn": "Created on",
+    "resetView": "Reset all filters and selections"
   },
   "filterDialog": {
     "title": "Configure Filters",

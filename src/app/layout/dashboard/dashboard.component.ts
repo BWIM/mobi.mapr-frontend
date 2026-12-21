@@ -231,7 +231,7 @@ export class DashboardComponent {
             loaded.id === (shareProjectId ? Number(shareProjectId) : (loaded.share?.project_id ?? loaded.id));
 
         if (projectChanged && this.currentProjectIdentifier !== null && !alreadyLoaded) {
-          this.projectService.clearProject();
+          this.projectNavigation.leaveCurrentProject();
         }
         if (projectChanged) {
           this.hasInitialized = false;

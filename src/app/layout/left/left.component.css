@@ -73,3 +73,11 @@
 ::ng-deep .mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) {
   background-color: rgba(72, 38, 131, 0.1) !important;
 }
+
+/* Compact project actions (reset view, share) on the date line below the title */
+.project-action {
+  --mat-icon-button-state-layer-size: 36px;
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+}

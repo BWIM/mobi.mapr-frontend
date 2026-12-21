@@ -8,7 +8,17 @@ import {
 import { PaginatedResponse } from '../interfaces/http';
 import { DashboardSessionService } from './dashboard-session.service';
 
+/**
+ * Why a project became the open project: `initial` for the first project of this app session,
+ * `switch` for every project opened after that (also when another project was briefly cleared
+ * in between while the next one loaded).
+ */
+export type ProjectChangeReason = 'initial' | 'switch';
 
+export interface ProjectContext {
+  id: number;
+  reason: ProjectChangeReason;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -22,6 +32,9 @@ export class ProjectsService {
   private _isInitialized = signal<boolean>(false);
   private _listedProjects = signal<Project[]>([]);
   private _listedProjectsComplete = signal(false);
+  private _projectContext = signal<ProjectContext | null>(null);
+  /** True once any project has been opened in this app session. */
+  private hasOpenedProject = false;
   /** Bumps on each initialize/set/clear so stale HTTP callbacks cannot overwrite newer state. */
   private projectLoadGeneration = 0;
 
@@ -31,6 +44,11 @@ export class ProjectsService {
   readonly isInitialized = this._isInitialized.asReadonly();
   readonly listedProjects = this._listedProjects.asReadonly();
   readonly listedProjectsComplete = this._listedProjectsComplete.asReadonly();
+  /**
+   * Changes whenever a different project is opened (or the same one again after it was cleared),
+   * together with `project`. Use it to tell the first project of a session from a switch.
+   */
+  readonly projectContext = this._projectContext.asReadonly();
 
   // Computed signal to check if project is available
   readonly hasProject = computed(() => this._project() !== null);
@@ -104,7 +122,7 @@ export class ProjectsService {
 
   setProject(project: Project): void {
     this.projectLoadGeneration++;
-    this._project.set(project);
+    this.openProject(project);
     this._isInitialized.set(true);
     this._isLoading.set(false);
   }
@@ -132,7 +150,7 @@ export class ProjectsService {
         if (loadGeneration !== this.projectLoadGeneration) {
           return;
         }
-        this._project.set(project);
+        this.openProject(project);
         this._isInitialized.set(true);
         this._isLoading.set(false);
       },
@@ -144,6 +162,19 @@ export class ProjectsService {
         this.clearProject();
       }
     });
+  }
+
+  /** Sets the project and, when it is a different one than before, a new project context. */
+  private openProject(project: Project): void {
+    const previous = this._project();
+    if (!previous || previous.id !== project.id) {
+      this._projectContext.set({
+        id: project.id,
+        reason: this.hasOpenedProject ? 'switch' : 'initial',
+      });
+      this.hasOpenedProject = true;
+    }
+    this._project.set(project);
   }
 
   // Legacy method for backwards compatibility (returns current value synchronously)

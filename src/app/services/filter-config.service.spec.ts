@@ -193,6 +193,7 @@ describe('FilterConfigService (characterization)', () => {
 
     it('restores the stored selections of a returning user, validated against the project', () => {
       localStorage.setItem('user_settings', JSON.stringify({
+        selectionsProjectId: 1,
         verkehrsmittel: [BIKE, 99],
         bewertung: 'zeit',
         layerMode: 'manual',
@@ -217,6 +218,7 @@ describe('FilterConfigService (characterization)', () => {
 
     it('starts fresh on a project switch even with stored settings', () => {
       localStorage.setItem('user_settings', JSON.stringify({
+        selectionsProjectId: 1,
         verkehrsmittel: [BIKE],
         filters: { regiostars: [12], states: [22] },
       }));
@@ -229,6 +231,121 @@ describe('FilterConfigService (characterization)', () => {
       expect(h.service.selectedModes()).toEqual([BIKE, TRANSIT]);
       expect(h.service.selectedRegioStars()).toEqual([11, 12, 13]);
       expect(h.service.selectedStates()).toEqual([21, 22]);
+    });
+  });
+
+  describe('project switch with the project cleared in between (as in the app)', () => {
+    it('resets partly selected legend brackets instead of restoring them from storage', () => {
+      const h = setup();
+      h.openProject(project(1, [WALK, BIKE, CAR]));
+      // Every toggle is stored in localStorage.
+      h.service.toggleQualityBracket('A');
+      h.service.toggleQualityBracket('B');
+      h.service.toggleTimeBracket('600');
+      h.service.toggleMode(CAR);
+
+      h.projects.clearProject();
+      TestBed.tick();
+      h.openProject({ ...project(2, [BIKE, TRANSIT]), score_colors: { '0': 'rgb(1, 1, 1)', '900': 'rgb(2, 2, 2)' } } as Project);
+
+      expect(h.service.selectedQualityBrackets()).toEqual(['A', 'B', 'C', 'D', 'E', 'F']);
+      expect(h.service.selectedTimeBrackets()).toEqual(['0', '900']);
+      expect(h.service.selectedModes()).toEqual([BIKE, TRANSIT]);
+    });
+
+    it('does not restore selections that were stored for another project', () => {
+      localStorage.setItem('user_settings', JSON.stringify({
+        selectionsProjectId: 7,
+        verkehrsmittel: [BIKE],
+        legendBrackets: { quality: ['B'], time: ['600'] },
+        filters: { regiostars: [12], states: [22] },
+      }));
+      const h = setup();
+      h.openProject(project(1, [WALK, BIKE, CAR]));
+
+      expect(h.service.selectedModes()).toEqual([WALK, BIKE, CAR]);
+      expect(h.service.selectedQualityBrackets()).toEqual(['A', 'B', 'C', 'D', 'E', 'F']);
+      expect(h.service.selectedTimeBrackets()).toEqual(['0', '600', '1200']);
+      expect(h.service.selectedRegioStars()).toEqual([11, 12, 13]);
+    });
+
+    it('stores the project the selections belong to', () => {
+      const h = setup();
+      h.openProject(project(1, [WALK, BIKE, CAR]));
+      h.service.toggleQualityBracket('A');
+
+      const stored = JSON.parse(localStorage.getItem('user_settings')!);
+      expect(stored.selectionsProjectId).toBe(1);
+    });
+  });
+
+  describe('resetProjectSelections (reset button)', () => {
+    it('reports changes only once a project-scoped selection differs from the defaults', () => {
+      const h = setup();
+      expect(h.service.hasProjectSelectionChanges()).toBeFalse();
+      h.openProject(project(1, [WALK, BIKE, CAR]));
+      expect(h.service.hasProjectSelectionChanges()).toBeFalse();
+
+      // The rating mode is not part of the project view.
+      h.service.setBewertung('zeit');
+      expect(h.service.hasProjectSelectionChanges()).toBeFalse();
+
+      h.service.toggleTimeBracket('600');
+      expect(h.service.hasProjectSelectionChanges()).toBeTrue();
+      h.service.toggleTimeBracket('600');
+      expect(h.service.hasProjectSelectionChanges()).toBeFalse();
+
+      h.service.toggleMode(CAR);
+      expect(h.service.hasProjectSelectionChanges()).toBeTrue();
+      h.service.resetProjectSelections();
+      expect(h.service.hasProjectSelectionChanges()).toBeFalse();
+
+      h.service.selectLayerFromUi('county');
+      expect(h.service.hasProjectSelectionChanges()).toBeTrue();
+      h.service.resetProjectSelections();
+
+      h.service.applyExternalFilterState({ stateIds: [22] });
+      expect(h.service.hasProjectSelectionChanges()).toBeTrue();
+      h.service.resetProjectSelections();
+
+      h.service.toggleMapCompare();
+      expect(h.service.hasProjectSelectionChanges()).toBeTrue();
+    });
+
+    it('restores the defaults of a freshly opened project and keeps the rating mode', () => {
+      const h = setup();
+      h.openProject(project(1, [WALK, BIKE, CAR]));
+
+      h.service.toggleMode(CAR);
+      h.service.toggleQualityBracket('A');
+      h.service.toggleTimeBracket('600');
+      h.service.selectLayerFromUi('county');
+      h.service.setBewertung('zeit');
+      h.service.applyExternalFilterState({ regiostarIds: [12], stateIds: [22] });
+      h.service.toggleMapCompare();
+      TestBed.tick();
+      h.service.confirmEnableMapCompare();
+      TestBed.tick();
+      expect(h.service.isMapCompareMode()).toBeTrue();
+
+      h.service.resetProjectSelections();
+      TestBed.tick();
+
+      expect(h.service.selectedModes()).toEqual([WALK, BIKE, CAR]);
+      expect(h.service.isMapCompareMode()).toBeFalse();
+      expect(h.service.isDifferenceView()).toBeFalse();
+      expect(h.service.pendingMapCompareEnable()).toBeFalse();
+      expect(h.service.selectedQualityBrackets()).toEqual(['A', 'B', 'C', 'D', 'E', 'F']);
+      expect(h.service.selectedTimeBrackets()).toEqual(['0', '600', '1200']);
+      expect(h.service.layerMode()).toBe('auto');
+      expect(h.service.selectedAdminLevel()).toBeNull();
+      expect(h.service.selectedRegioStars()).toEqual([11, 12, 13]);
+      expect(h.service.selectedStates()).toEqual([21, 22]);
+      expect(h.service.selectedBewertung()).toBe('zeit');
+
+      const stored = JSON.parse(localStorage.getItem('user_settings')!);
+      expect(stored.legendBrackets.quality).toEqual(['A', 'B', 'C', 'D', 'E', 'F']);
+      expect(stored.verkehrsmittel).toEqual([WALK, BIKE, CAR]);
     });
   });
 
