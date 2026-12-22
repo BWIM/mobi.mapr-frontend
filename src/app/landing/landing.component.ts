@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../auth/auth.service';
@@ -8,7 +8,7 @@ import { LanguageService } from '../services/language.service';
 @Component({
     selector: 'app-landing',
     standalone: true,
-    imports: [CommonModule, TranslateModule],
+    imports: [CommonModule, RouterLink, TranslateModule],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './landing.component.html'
 })

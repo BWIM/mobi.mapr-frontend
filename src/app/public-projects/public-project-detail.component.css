@@ -1,0 +1,15 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+/* Side panel: square, full height, no Material padding. */
+::ng-deep .public-project-detail-panel .mat-mdc-dialog-surface {
+  border-radius: 0 !important;
+  background: var(--secondary-color) !important;
+  box-shadow: -24px 0 48px rgba(0, 0, 0, 0.35) !important;
+}
+
+::ng-deep .public-project-detail-panel .mat-mdc-dialog-container {
+  max-height: 100dvh !important;
+}

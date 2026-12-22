@@ -70,6 +70,28 @@
                     class="material-icons text-base! leading-none text-gray-400 transition-colors group-hover:text-blue-600">open_in_new</span>
             </a>
 
+            <!-- Public project catalog -->
+            <a routerLink="/projects"
+                class="group flex cursor-pointer items-center justify-between rounded-xl border border-[var(--primary-color)] p-6 text-inherit no-underline shadow-[0_2px_8px_rgba(15,23,42,0.06)] transition duration-200 hover:-translate-y-px hover:border-teal-200 hover:bg-teal-50 hover:shadow-[0_8px_20px_rgba(20,184,166,0.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]">
+                <div class="flex items-center gap-4">
+                    <div
+                        class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 transition-colors group-hover:bg-amber-200">
+                        <span class="material-icons text-base! leading-none text-amber-600">auto_awesome</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-medium text-[var(--primary-color)] group-hover:text-[var(--secondary-color)]">
+                            {{
+                            'LANDING.CARDS.PUBLIC_PROJECTS.TITLE' | translate }}</h3>
+                        <p class="text-sm text-[var(--primary-color)] group-hover:text-[var(--secondary-color)]">
+                            {{
+                            'LANDING.CARDS.PUBLIC_PROJECTS.DESCRIPTION' | translate }}
+                        </p>
+                    </div>
+                </div>
+                <span
+                    class="material-icons text-base! leading-none text-gray-400 transition-colors group-hover:text-amber-600">arrow_forward</span>
+            </a>
+
             <!-- Big project try out -->
             <a (click)="openExternalLink(externalLinks.bigProjectTryOut)"
                 class="group flex cursor-pointer items-center justify-between rounded-xl border border-[var(--primary-color)] p-6 text-inherit no-underline shadow-[0_2px_8px_rgba(15,23,42,0.06)] transition duration-200 hover:-translate-y-px hover:border-teal-200 hover:bg-teal-50 hover:shadow-[0_8px_20px_rgba(20,184,166,0.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]">

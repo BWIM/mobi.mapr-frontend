@@ -6,6 +6,7 @@ import {
   Project
 } from '../interfaces/project';
 import { PaginatedResponse } from '../interfaces/http';
+import { PublicProject } from '../interfaces/public-project';
 import { DashboardSessionService } from './dashboard-session.service';
 
 /**
@@ -102,6 +103,11 @@ export class ProjectsService {
   getProjectById(id: number, shareKey?: string | null): Observable<Project> {
     const params = shareKey ? new HttpParams().set('key', shareKey) : undefined;
     return this.http.get<Project>(`${this.apiUrl}/projects/${id}/`, { params });
+  }
+
+  /** The public catalog for anonymous visitors, in the UI language (`lang` added by the interceptor). */
+  getPublicProjects(): Observable<PublicProject[]> {
+    return this.http.get<PublicProject[]>(`${this.apiUrl}/public-projects/`);
   }
 
   getProjectByShareKey(shareKey: string): Observable<Project> {

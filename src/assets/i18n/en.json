@@ -255,6 +255,10 @@
       },
       "LOGIN": {
         "BUTTON": "Go to Login"
+      },
+      "PUBLIC_PROJECTS": {
+        "TITLE": "Explore public projects",
+        "DESCRIPTION": "All public projects you can try"
       }
     },
     "FOOTER": "© mobi.mapr - Baden-Württemberg Institute for Sustainable Mobility"
@@ -990,7 +994,8 @@
     "loadError": "Error loading projects.",
     "ungrouped": "Individual projects",
     "pinned": "Pinned",
-    "status": "Status"
+    "status": "Status",
+    "publicProjects": "Public projects"
   },
   "groupOverview": {
     "title": "Projects in {{groupName}}",
@@ -1089,5 +1094,30 @@
         "text": "Explore the map on your own. You can restart this tour at any time using this button."
       }
     }
+  },
+  "publicProjects": {
+    "title": "Public projects",
+    "subtitle": "How quickly can you reach the places of everyday life? Explore the projects – and the places where it already works well.",
+    "loadError": "The projects could not be loaded.",
+    "retry": "Try again",
+    "empty": "There are no public projects yet.",
+    "germanyWide": "Germany-wide",
+    "states": "{{names}}",
+    "statesCount": "{{count}} federal states",
+    "showOnMap": "Show on map",
+    "open": "Open project",
+    "background": "Background",
+    "backToStart": "Back to start",
+    "inFocus": "In focus",
+    "allProjects": "All projects",
+    "projects": "Projects",
+    "filterByTopic": "Filter by topic",
+    "allTopics": "All",
+    "state": "Federal state",
+    "allStates": "All federal states",
+    "hereItWorks": "Where it works: {{place}}",
+    "noMatches": "There are no projects for this selection yet.",
+    "resetFilters": "Reset filters",
+    "close": "Close"
   }
 }

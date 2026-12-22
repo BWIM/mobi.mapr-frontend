@@ -19,6 +19,12 @@ export const routes: Routes = [
     data: { public: true },
   },
   {
+    path: 'projects',
+    loadComponent: () =>
+      import('./public-projects/public-projects.component').then(m => m.PublicProjectsComponent),
+    data: { public: true },
+  },
+  {
     path: 'maintenance',
     loadComponent: () => import('./maintenance/maintenance.component').then(m => m.MaintenanceComponent),
     data: { public: true },

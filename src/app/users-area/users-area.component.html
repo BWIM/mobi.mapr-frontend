@@ -1,8 +1,15 @@
 <div class="min-h-screen bg-[var(--background-color)] p-8">
   <div class="max-w-4xl mx-auto">
-    <h1 class="text-3xl font-bold text-[var(--primary-color)] mb-6">
-      {{ 'usersArea.title' | translate }}
-    </h1>
+    <div class="mb-6 flex flex-wrap items-baseline justify-between gap-3">
+      <h1 class="text-3xl font-bold text-[var(--primary-color)]">
+        {{ 'usersArea.title' | translate }}
+      </h1>
+      <a routerLink="/projects"
+        class="inline-flex items-center gap-1 text-sm text-[var(--primary-color)] opacity-80 hover:opacity-100">
+        <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">public</mat-icon>
+        {{ 'usersArea.publicProjects' | translate }}
+      </a>
+    </div>
 
     @if (loading()) {
       <div class="flex justify-center items-center py-12">
