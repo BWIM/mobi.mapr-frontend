@@ -11,6 +11,11 @@ export interface UserSettings {
     quality: Array<'A' | 'B' | 'C' | 'D' | 'E' | 'F'>;
     time: string[];
   };
+  /**
+   * Project the stored selections (modes, layer, legend brackets, filters) were made in.
+   * They are only restored when the same project is opened again.
+   */
+  selectionsProjectId?: number | null;
   /** Highest tutorial version the user finished or skipped. */
   tutorialVersionSeen?: number;
   filters: {

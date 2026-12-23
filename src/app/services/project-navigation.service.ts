@@ -1,8 +1,11 @@
 import { Injectable, inject, computed } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Observable, of, tap } from 'rxjs';
 import { ProjectsService } from './project.service';
 import { DashboardSessionService } from './dashboard-session.service';
+import { FilterConfigService } from './filter-config.service';
+import { FeatureSelectionService } from '../shared/services/feature-selection.service';
 import { Project } from '../interfaces/project';
 import { ProjectGroup, ProjectGroupMember } from '../interfaces/project-group';
 import { PROJECT_SCOPED_PARAMS, URL_PARAM } from '../url-state/url-params';
@@ -20,7 +23,24 @@ export interface ProjectGroupSection {
 export class ProjectNavigationService {
   private projectsService = inject(ProjectsService);
   private dashboardSessionService = inject(DashboardSessionService);
+  private filterConfig = inject(FilterConfigService);
+  private featureSelection = inject(FeatureSelectionService);
   private router = inject(Router);
+
+  private readonly selectedFeature = toSignal(this.featureSelection.selectedMapLibreFeature$, {
+    initialValue: null,
+  });
+  private readonly selectedFeature2 = toSignal(this.featureSelection.selectedMapLibreFeature2$, {
+    initialValue: null,
+  });
+
+  /** True when resetProjectView() would change anything (enables the reset button). */
+  readonly isProjectViewModified = computed(
+    () =>
+      !!this.selectedFeature() ||
+      !!this.selectedFeature2() ||
+      this.filterConfig.hasProjectSelectionChanges()
+  );
 
   /**
    * Groups of the current project. A project may be in several groups, so a sibling can show up
@@ -61,7 +81,7 @@ export class ProjectNavigationService {
 
     const shareKey = this.isShareMode() ? this.dashboardSessionService.getShareKey() : null;
 
-    this.projectsService.clearProject();
+    this.leaveCurrentProject();
     this.dashboardSessionService.setProjectId(targetId.toString());
 
     return this.projectsService.getProjectById(targetId, shareKey).pipe(
@@ -79,6 +99,26 @@ export class ProjectNavigationService {
         },
       })
     );
+  }
+
+  /**
+   * Closes the open project before another one loads. Selected features are dropped right away,
+   * so they are never applied to the next project. Filters, compare view and legend are reset by
+   * FilterConfigService as soon as the next project is set.
+   */
+  leaveCurrentProject(): void {
+    this.featureSelection.clearAll();
+    this.projectsService.clearProject();
+  }
+
+  /**
+   * Resets the open project to the view it has right after opening it: no selected features and
+   * default filters, legend, layer and single map (see FilterConfigService.resetProjectSelections).
+   * Viewport, language, rating mode and stats level are kept.
+   */
+  resetProjectView(): void {
+    this.featureSelection.clearAll();
+    this.filterConfig.resetProjectSelections();
   }
 
   openGroupOverview(): void {

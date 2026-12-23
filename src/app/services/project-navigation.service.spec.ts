@@ -5,6 +5,8 @@ import { of } from 'rxjs';
 import { ProjectNavigationService } from './project-navigation.service';
 import { ProjectsService } from './project.service';
 import { DashboardSessionService } from './dashboard-session.service';
+import { FilterConfigService } from './filter-config.service';
+import { FeatureSelectionService } from '../shared/services/feature-selection.service';
 import { Project } from '../interfaces/project';
 import { ProjectGroup } from '../interfaces/project-group';
 import { ShareInfo } from '../interfaces/share';
@@ -32,11 +34,14 @@ describe('ProjectNavigationService', () => {
   const currentProject = signal<Project | null>(null);
   const listedProjects = signal<Project[]>([]);
   const listedProjectsComplete = signal(false);
+  const filterChanges = signal(false);
   let shareKey: string | null;
   let authenticated: boolean;
   let projectsService: jasmine.SpyObj<ProjectsService>;
   let session: jasmine.SpyObj<DashboardSessionService>;
   let router: jasmine.SpyObj<Router>;
+  let filterConfig: jasmine.SpyObj<FilterConfigService>;
+  let featureSelection: FeatureSelectionService;
   let service: ProjectNavigationService;
 
   const groupA: ProjectGroup = { id: 10, display_name: 'A', projects: [member(2), member(1), member(3)] };
@@ -46,6 +51,7 @@ describe('ProjectNavigationService', () => {
     currentProject.set(null);
     listedProjects.set([]);
     listedProjectsComplete.set(false);
+    filterChanges.set(false);
     shareKey = null;
     authenticated = true;
 
@@ -67,15 +73,22 @@ describe('ProjectNavigationService', () => {
     session.getIsAuthenticated.and.callFake(() => authenticated);
 
     router = jasmine.createSpyObj<Router>('Router', ['navigate']);
+    filterConfig = jasmine.createSpyObj<FilterConfigService>(
+      'FilterConfigService',
+      ['resetProjectSelections'],
+      { hasProjectSelectionChanges: filterChanges }
+    );
 
     TestBed.configureTestingModule({
       providers: [
         { provide: ProjectsService, useValue: projectsService },
         { provide: DashboardSessionService, useValue: session },
         { provide: Router, useValue: router },
+        { provide: FilterConfigService, useValue: filterConfig },
       ],
     });
     service = TestBed.inject(ProjectNavigationService);
+    featureSelection = TestBed.inject(FeatureSelectionService);
   });
 
   it('has no group sections for an ungrouped project', () => {
@@ -145,5 +158,59 @@ describe('ProjectNavigationService', () => {
     service.switchToProject(1).subscribe();
     expect(projectsService.getProjectById).not.toHaveBeenCalled();
     expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('drops the selected features before the next project is loaded', () => {
+    currentProject.set(project(1, [groupA]));
+    featureSelection.setSelectedMapLibreFeature({ id: 5, properties: { id: 5, t: 'm' } }, 'right');
+    featureSelection.setSelectedMapLibreFeature2({ id: 6, properties: { id: 6, t: 'm' } });
+    let featureWhenLoading: unknown = 'not loaded';
+    projectsService.getProjectById.and.callFake(() => {
+      featureWhenLoading = featureSelection.getCurrentMapLibreFeature();
+      return of(project(3, [groupA]));
+    });
+
+    service.switchToProject(3).subscribe();
+
+    expect(featureWhenLoading).toBeNull();
+    expect(featureSelection.getCurrentMapLibreFeature()).toBeNull();
+    expect(featureSelection.getSelectedMapLibreFeatureSide()).toBe('left');
+    let feature2: unknown;
+    featureSelection.selectedMapLibreFeature2$.subscribe((f) => (feature2 = f)).unsubscribe();
+    expect(feature2).toBeNull();
+    expect(projectsService.clearProject).toHaveBeenCalled();
+  });
+
+  it('keeps the selected feature when the current project is opened again', () => {
+    currentProject.set(project(1, [groupA]));
+    featureSelection.setSelectedMapLibreFeature({ id: 5, properties: { id: 5, t: 'm' } });
+
+    service.switchToProject(1).subscribe();
+
+    expect(featureSelection.getCurrentMapLibreFeature()?.id).toBe(5);
+  });
+
+  it('resets features and project selections with resetProjectView', () => {
+    currentProject.set(project(1, [groupA]));
+    featureSelection.setSelectedMapLibreFeature({ id: 5, properties: { id: 5, t: 'm' } });
+
+    service.resetProjectView();
+
+    expect(featureSelection.getCurrentMapLibreFeature()).toBeNull();
+    expect(filterConfig.resetProjectSelections).toHaveBeenCalled();
+    expect(projectsService.clearProject).not.toHaveBeenCalled();
+  });
+
+  it('counts the project view as modified with a selected feature or changed filters', () => {
+    currentProject.set(project(1, [groupA]));
+    expect(service.isProjectViewModified()).toBeFalse();
+
+    featureSelection.setSelectedMapLibreFeature2({ id: 6, properties: { id: 6, t: 'm' } });
+    expect(service.isProjectViewModified()).toBeTrue();
+    featureSelection.clearAll();
+    expect(service.isProjectViewModified()).toBeFalse();
+
+    filterChanges.set(true);
+    expect(service.isProjectViewModified()).toBeTrue();
   });
 });

@@ -2,6 +2,9 @@ import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 
+/** localStorage key of the UI language; SessionService sends it as `lang` with API requests. */
+export const LANGUAGE_STORAGE_KEY = 'mobi.mapr.language';
+
 export interface Language {
   code: string;
   name: string;
@@ -12,7 +15,7 @@ export interface Language {
 })
 export class LanguageService {
   private translate = inject(TranslateService);
-  private readonly LANGUAGE_KEY = 'mobi.mapr.language';
+  private readonly LANGUAGE_KEY = LANGUAGE_STORAGE_KEY;
   private readonly DEFAULT_LANGUAGE = 'de';
 
   readonly availableLanguages: Language[] = [
@@ -54,8 +57,9 @@ export class LanguageService {
    */
   setLanguage(langCode: string): void {
     if (this.isLanguageAvailable(langCode)) {
-      this.translate.use(langCode);
+      // Stored first: requests made on the language change must already send the new language.
       localStorage.setItem(this.LANGUAGE_KEY, langCode);
+      this.translate.use(langCode);
     } else {
       console.warn(`Language ${langCode} is not available. Using default language.`);
       this.translate.use(this.DEFAULT_LANGUAGE);

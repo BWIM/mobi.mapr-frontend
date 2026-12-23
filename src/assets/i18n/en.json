@@ -241,23 +241,28 @@
     "message": "The application is currently under maintenance. Please try again later."
   },
   "LANDING": {
+    "OPENS_IN_NEW_TAB": "opens in a new tab",
     "TITLE": "Welcome to mobi.mapr",
     "SUBTITLE": "Discover the quality of mobility in your region",
     "LOGO_LINK_ARIA": "Go to the BWIM website",
     "CARDS": {
       "PROJECT_MAIN_SITE": {
-        "TITLE": "Project Home Page",
-        "DESCRIPTION": "Visit the project page of mobi.mapr with all information"
-      },
-      "TRY_OUT": {
-        "TITLE": "How good is the everyday mobility in Germany?",
-        "DESCRIPTION": "Try mobi.mapr directly!"
+        "TITLE": "More about mobi.mapr",
+        "DESCRIPTION": "Background and all information about the project on our project page"
       },
       "LOGIN": {
         "BUTTON": "Go to Login"
+      },
+      "PUBLIC_PROJECTS": {
+        "TITLE": "Explore public projects",
+        "DESCRIPTION": "All public projects you can try"
       }
     },
-    "FOOTER": "© mobi.mapr - Baden-Württemberg Institute for Sustainable Mobility"
+    "FOOTER": "© mobi.mapr - Baden-Württemberg Institute for Sustainable Mobility",
+    "PUBLIC_PROJECTS": {
+      "IN_FOCUS": "In focus",
+      "MORE": "See all public projects"
+    }
   },
   "MAINTENANCE": {
     "TITLE": "We're enhancing mobi.mapr",
@@ -576,7 +581,6 @@
       "states": "States",
       "statesDescription": "States allow you to filter for regions on the map. While this does not influence the data at all, it allows for better comparison, as well as filtering the Top rankings.",
       "filterButton": "Filter",
-      "resetButton": "Reset Filters",
       "infoTabs": {
         "general": "General",
         "generalContent": {
@@ -710,7 +714,8 @@
         }
       }
     },
-    "createdOn": "Created on"
+    "createdOn": "Created on",
+    "resetView": "Reset all filters and selections"
   },
   "filterDialog": {
     "title": "Configure Filters",
@@ -990,7 +995,8 @@
     "loadError": "Error loading projects.",
     "ungrouped": "Individual projects",
     "pinned": "Pinned",
-    "status": "Status"
+    "status": "Status",
+    "publicProjects": "Public projects"
   },
   "groupOverview": {
     "title": "Projects in {{groupName}}",
@@ -1089,5 +1095,34 @@
         "text": "Explore the map on your own. You can restart this tour at any time using this button."
       }
     }
+  },
+  "publicProjects": {
+    "title": "Public projects",
+    "subtitle": "How quickly can you reach the places of everyday life? Explore the projects – and the places where it already works well.",
+    "loadError": "The projects could not be loaded.",
+    "retry": "Try again",
+    "empty": "There are no public projects yet.",
+    "germanyWide": "Germany-wide",
+    "states": "{{names}}",
+    "statesCount": "{{count}} federal states",
+    "showOnMap": "Show on map",
+    "open": "Open project",
+    "background": "Background",
+    "backToStart": "Back to start",
+    "inFocus": "In focus",
+    "allProjects": "All projects",
+    "projects": "Projects",
+    "filterByTopic": "Filter by topic",
+    "allTopics": "All",
+    "state": "Federal state",
+    "allStates": "All federal states",
+    "hereItWorks": "Where it works: {{place}}",
+    "noMatches": "There are no projects for this selection yet.",
+    "resetFilters": "Reset filters",
+    "close": "Close",
+    "variantsOne": "+1 variant",
+    "variantsMany": "+{{count}} variants",
+    "alsoExplore": "Also explore",
+    "moreViews": "More views"
   }
 }

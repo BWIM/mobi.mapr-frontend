@@ -1,12 +1,14 @@
 import { Injectable } from '@angular/core';
 import { v4 as uuidv4 } from 'uuid';
+import { LANGUAGE_STORAGE_KEY } from './language.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SessionService {
   private readonly SESSION_ID_KEY = 'session_id';
-  private readonly LANGUAGE_KEY = 'language';
+  /** Key written by older versions; read only as a fallback. */
+  private readonly LEGACY_LANGUAGE_KEY = 'language';
   private sessionId: string;
 
   constructor() {
@@ -26,12 +28,17 @@ export class SessionService {
     return this.sessionId;
   }
 
+  /** The UI language chosen in LanguageService; the API answers in it (`lang` on every request). */
   getCurrentLanguage(): string {
-    return localStorage.getItem(this.LANGUAGE_KEY) || 'de';
+    return (
+      localStorage.getItem(LANGUAGE_STORAGE_KEY) ||
+      localStorage.getItem(this.LEGACY_LANGUAGE_KEY) ||
+      'de'
+    );
   }
 
   setCurrentLanguage(lang: string): void {
-    localStorage.setItem(this.LANGUAGE_KEY, lang);
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
   }
 
   getRequestParameters(): string {

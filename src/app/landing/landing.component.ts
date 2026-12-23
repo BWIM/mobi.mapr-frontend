@@ -1,19 +1,37 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, ChangeDetectionStrategy, computed } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../auth/auth.service';
 import { LanguageService } from '../services/language.service';
+import { injectPublicCatalog } from '../public-projects/public-catalog';
+import { toPublicProjectCard } from '../public-projects/public-project-card.util';
+import { PublicProjectStoryCardComponent } from '../public-projects/public-project-story-card.component';
+import { PublicProjectHexComponent } from '../public-projects/public-project-hex.component';
+
+/** Featured projects shown on the landing page at most; the rest is one click away. */
+const LANDING_FEATURED_MAX = 2;
 
 @Component({
     selector: 'app-landing',
     standalone: true,
-    imports: [CommonModule, TranslateModule],
+    imports: [CommonModule, RouterLink, TranslateModule, PublicProjectStoryCardComponent, PublicProjectHexComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './landing.component.html'
 })
 export class LandingComponent implements OnInit {
     currentLang: string = 'de';
+
+    /** Public catalog: its featured projects are previewed here. */
+    private catalog = injectPublicCatalog();
+    readonly featuredProjects = computed(() => {
+        const lang = this.catalog.lang();
+        return this.catalog.projects()
+            .filter((project) => project.featured)
+            .slice(0, LANDING_FEATURED_MAX)
+            .map((project) => toPublicProjectCard(project, lang));
+    });
+
     availableLangs = [
         { code: 'de', name: 'Deutsch' },
         { code: 'en', name: 'English' }
@@ -43,8 +61,7 @@ export class LandingComponent implements OnInit {
     // External links for the public landing page
     externalLinks = {
         projectMainSite: 'https://mobimapr.bw-im.de',
-        instituteSite: 'https://bw-im.de',
-        bigProjectTryOut: 'https://mapr.mobi/dashboard?share_key=alltagsmobilitaet'
+        instituteSite: 'https://bw-im.de'
     };
 
     // Navigate to login page

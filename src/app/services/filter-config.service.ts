@@ -39,6 +39,18 @@ export interface ExternalFilterState {
 }
 
 const ALL_QUALITY_BRACKETS: QualityBracket[] = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+/**
+ * True when `selected` holds exactly the items of `all` (in any order). With `emptyMeansAll`, an
+ * empty selection also counts as everything (as for states and RegioStars).
+ */
+function isFullSelection<T>(selected: readonly T[], all: readonly T[], emptyMeansAll = false): boolean {
+  if (selected.length === 0) {
+    return emptyMeansAll || all.length === 0;
+  }
+  const set = new Set(selected);
+  return set.size === all.length && all.every(item => set.has(item));
+}
 const ADMIN_LEVELS: AdminLevel[] = ['state', 'county', 'municipality', 'hexagon'];
 const ADMIN_LEVEL_RANK: Record<AdminLevel, number> = {
   state: 0,
@@ -209,6 +221,26 @@ export class FilterConfigService {
       this._filterDataProjectId() === project.id &&
       this._modeOptions().length > 0 &&
       this._selectedModes().length > 0
+    );
+  });
+  /**
+   * True when any project-scoped selection differs from what a freshly opened project shows
+   * (the defaults resetProjectSelections() restores). Rating mode and stats level don't count.
+   */
+  readonly hasProjectSelectionChanges = computed(() => {
+    if (!this.isProjectFilterStateReady()) {
+      return false;
+    }
+    if (this._isMapCompareMode() || this._pendingMapCompareEnable() || this._layerMode() === 'manual') {
+      return true;
+    }
+    const projectModes = [...this.getProfileIdsInProject()];
+    return (
+      !isFullSelection(this._selectedModes(), projectModes) ||
+      !isFullSelection(this._selectedQualityBrackets(), ALL_QUALITY_BRACKETS) ||
+      !isFullSelection(this._selectedTimeBrackets(), this.scoreColorsService.bracketIds()) ||
+      !isFullSelection(this._selectedRegioStars(), this._allRegioStars().map(r => r.id), true) ||
+      !isFullSelection(this._selectedStates(), this._allStates().map(s => s.id), true)
     );
   });
   /** Categories are used as activities; selection is always "all". */
@@ -435,31 +467,23 @@ export class FilterConfigService {
     // React to project changes to load all filter data and update mode selection
     effect(() => {
       const currentProject = this.projectService.project();
+      const context = this.projectService.projectContext();
       if (currentProject) {
-        // Reset filters when loading a (new) project so selections come from project data,
-        // not from previously stored localStorage settings.
-        const isFirstProject = previousProjectId === null;
-        if (isFirstProject || previousProjectId !== currentProject.id) {
+        if (previousProjectId !== currentProject.id) {
           this._rightSelectedModes.set([]);
           this._isMapCompareMode.set(false);
           this._isDifferenceView.set(false);
           this._pendingMapCompareEnable.set(false);
           this._compareMapsReady.set(false);
 
-          // The first project of a session restores the user's stored selections (validated
-          // against the project once its data is loaded). Switching projects starts fresh:
-          // empty selections are preselected with "all" from the new project's data.
-          if (!isFirstProject || !this.restoreStoredSelections()) {
-            this._selectedModes.set([]);
-            this._selectedPersonas.set(null);
-            this._selectedRegioStars.set([]);
-            this._selectedStates.set([]);
-
-            // "Automatic" admin level by default on project load.
-            this._selectedAdminLevel.set(null);
-            this._layerMode.set('auto');
-            this._selectedQualityBrackets.set([...ALL_QUALITY_BRACKETS]);
-            this._selectedTimeBrackets.set([...this.scoreColorsService.bracketIds()]);
+          // Only the first project of a session restores the user's stored selections, and only
+          // when they were made in that project (validated once its data is loaded). Every
+          // switch starts fresh: empty selections are preselected with "all" from the new
+          // project's data. The project context (not `previousProjectId`) decides this, because
+          // the project is briefly null while the next one loads.
+          const isInitialProject = context?.reason === 'initial' && context.id === currentProject.id;
+          if (!isInitialProject || !this.restoreStoredSelections(currentProject.id)) {
+            this.clearSelectionsForNewProject();
           }
 
           // Reset filter-data gating so the map waits for the new project's filter options.
@@ -1007,15 +1031,23 @@ export class FilterConfigService {
     }
 
     if (this._isMapCompareMode()) {
-      this._mapModeTransitionInProgress.set(true);
-      this._pendingMapCompareEnable.set(false);
-      this._isDifferenceView.set(false);
-      this._isMapCompareMode.set(false);
-      this._urlCompareIntent.set(false);
+      this.exitMapCompare();
       return;
     }
 
     this.requestEnableMapCompare();
+  }
+
+  /** Back to the single map (also cancels a requested compare view). */
+  private exitMapCompare(): void {
+    this._pendingMapCompareEnable.set(false);
+    this._urlCompareIntent.set(false);
+    if (!this._isMapCompareMode()) {
+      return;
+    }
+    this._mapModeTransitionInProgress.set(true);
+    this._isDifferenceView.set(false);
+    this._isMapCompareMode.set(false);
   }
 
   toggleDifferenceView(): void {
@@ -1364,20 +1396,47 @@ export class FilterConfigService {
   }
 
   /**
-   * Reset advanced filters to default (all selected)
-   * Does not reset modes, only resets: regiostars, states
+   * Resets every project-scoped selection to the defaults a freshly opened project gets: all
+   * project modes, single map (no compare / difference view), automatic layer, all legend
+   * brackets, all states and RegioStars. Rating mode and stats level are kept, as on a switch.
+   * Selected features are cleared by ProjectNavigationService.resetProjectView().
    */
-  resetAdvancedFilters(): void {
-    if (!this.canEditAdvancedFilters()) {
+  resetProjectSelections(): void {
+    if (!this.projectService.project()) {
       return;
     }
-    const allRegioStarIds = this._allRegioStars().map(r => r.id);
-    this._selectedRegioStars.set([...allRegioStarIds]);
+    this.exitMapCompare();
+    this._rightSelectedModes.set([]);
 
-    const allStateIds = this._allStates().map(s => s.id);
-    this._selectedStates.set([...allStateIds]);
+    const projectModes = [...this.getProfileIdsInProject()];
+    if (projectModes.length > 0) {
+      this._selectedModes.set(projectModes);
+    }
+    this._selectedPersonas.set(null);
+    this.preselectAllRegioStars();
+    this.preselectAllStates();
+    this._selectedQualityBrackets.set([...ALL_QUALITY_BRACKETS]);
+    this._selectedTimeBrackets.set([...this.scoreColorsService.bracketIds()]);
+
+    if (this._layerMode() === 'manual') {
+      this.setLayerModeAuto();
+    }
 
     this.saveSettings();
+  }
+
+  /** Empty selections for a newly opened project; filled with "all" once its data is loaded. */
+  private clearSelectionsForNewProject(): void {
+    this._selectedModes.set([]);
+    this._selectedPersonas.set(null);
+    this._selectedRegioStars.set([]);
+    this._selectedStates.set([]);
+
+    // "Automatic" admin level by default on project load.
+    this._selectedAdminLevel.set(null);
+    this._layerMode.set('auto');
+    this._selectedQualityBrackets.set([...ALL_QUALITY_BRACKETS]);
+    this._selectedTimeBrackets.set([...this.scoreColorsService.bracketIds()]);
   }
 
   private getZoomForAdminLevel(): number {
@@ -1642,13 +1701,13 @@ export class FilterConfigService {
   }
 
   /**
-   * Re-applies the stored (localStorage) selections for the first project of a session.
-   * Values are validated against the project when its profiles and catalogs arrive.
-   * Returns false when nothing is stored.
+   * Re-applies the stored (localStorage) selections for the first project of a session, when
+   * they were made in that project. Values are validated against the project when its profiles
+   * and catalogs arrive. Returns false when nothing is stored for this project.
    */
-  private restoreStoredSelections(): boolean {
+  private restoreStoredSelections(projectId: number): boolean {
     const settings = this.settingsService.loadSettings();
-    if (!settings) {
+    if (!settings || settings.selectionsProjectId !== projectId) {
       return false;
     }
     this._selectedModes.set([...(settings.verkehrsmittel ?? [])]);
@@ -1672,7 +1731,8 @@ export class FilterConfigService {
   }
 
   /**
-   * Load settings from localStorage
+   * Load the settings that are not tied to a project (rating mode, stats level) from
+   * localStorage. Project-scoped selections are restored per project by restoreStoredSelections().
    */
   private loadSettings(): void {
     const settings = this.settingsService.loadSettings();
@@ -1682,44 +1742,6 @@ export class FilterConfigService {
         this._statsLevel.set(settings.statsLevel);
       }
       this._selectedBewertung.set((settings.bewertung === 'zeit' ? 'zeit' : 'qualitaet') as 'qualitaet' | 'zeit');
-      
-      this._layerMode.set(settings.layerMode === 'manual' ? 'manual' : 'auto');
-      if (settings.layerMode === 'manual' && settings.adminLevel !== undefined && settings.adminLevel !== null) {
-        this._selectedAdminLevel.set(settings.adminLevel);
-      } else {
-        this._selectedAdminLevel.set(null);
-      }
-
-      const allQuality = settings.legendBrackets?.quality;
-      if (Array.isArray(allQuality) && allQuality.length > 0) {
-        const validQuality = allQuality.filter((v): v is QualityBracket => ALL_QUALITY_BRACKETS.includes(v as QualityBracket));
-        this._selectedQualityBrackets.set(validQuality.length > 0 ? [...new Set(validQuality)] : [...ALL_QUALITY_BRACKETS]);
-      } else {
-        this._selectedQualityBrackets.set([...ALL_QUALITY_BRACKETS]);
-      }
-
-      const allTime = settings.legendBrackets?.time;
-      const availableTimeBrackets = this.scoreColorsService.bracketIds();
-      if (Array.isArray(allTime) && allTime.length > 0) {
-        const validTime = allTime.filter((v): v is TimeBracket => availableTimeBrackets.includes(v));
-        this._selectedTimeBrackets.set(
-          validTime.length > 0 ? [...new Set(validTime)] : [...availableTimeBrackets]
-        );
-      } else {
-        this._selectedTimeBrackets.set([...availableTimeBrackets]);
-      }
-
-      // Load filter settings (RegioStars and states only — activities/personas are not user-selectable)
-      if (settings.filters) {
-        this._selectedPersonas.set(null);
-        this._selectedRegioStars.set(settings.filters.regiostars || []);
-        this._selectedStates.set(settings.filters.states || []);
-      }
-
-      // Load profile selection (will be validated later)
-      if (settings.verkehrsmittel && settings.verkehrsmittel.length > 0) {
-        this._selectedModes.set([...settings.verkehrsmittel]);
-      }
     }
   }
 
@@ -1728,6 +1750,7 @@ export class FilterConfigService {
    */
   private saveSettings(): void {
     this.settingsService.saveSettings({
+      selectionsProjectId: this.projectService.project()?.id ?? null,
       verkehrsmittel: [...this._selectedModes()],
       bewertung: this._selectedBewertung(),
       adminLevel: this._layerMode() === 'manual' ? this._selectedAdminLevel() : null,

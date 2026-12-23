@@ -1,0 +1,38 @@
+.topic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 18px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.topic-chip:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.topic-chip:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.topic-chip__count {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.topic-chip--on {
+  border-color: var(--primary-color);
+  background: var(--primary-color);
+  color: var(--background-color);
+}
+
+.topic-chip--on .topic-chip__count {
+  color: rgba(44, 16, 76, 0.6);
+}

@@ -241,23 +241,28 @@
     "message": "Die Anwendung wird derzeit gewartet. Bitte versuche es später erneut."
   },
   "LANDING": {
+    "OPENS_IN_NEW_TAB": "öffnet in neuem Tab",
     "TITLE": "Willkommen bei mobi.mapr",
     "SUBTITLE": "Entdecke die Mobilitätsqualität in deiner Region",
     "LOGO_LINK_ARIA": "Zur BWIM-Webseite",
     "CARDS": {
       "PROJECT_MAIN_SITE": {
-        "TITLE": "Projekt-Hauptseite",
-        "DESCRIPTION": "Besuche die Projektseite von mobi.mapr mit allen Informationen"
-      },
-      "TRY_OUT": {
-        "TITLE": "Wie gut ist die Alltagsmobilität in Deutschland?",
-        "DESCRIPTION": "mobi.mapr direkt ausprobieren!"
+        "TITLE": "Mehr über mobi.mapr",
+        "DESCRIPTION": "Hintergründe und alle Informationen zum Projekt auf unserer Projektseite"
       },
       "LOGIN": {
         "BUTTON": "Zur Anmeldung"
+      },
+      "PUBLIC_PROJECTS": {
+        "TITLE": "Öffentliche Projekte entdecken",
+        "DESCRIPTION": "Alle Projekte, die du ausprobieren kannst"
       }
     },
-    "FOOTER": "© mobi.mapr - Baden-Württemberg Institut für Nachhaltige Mobilität"
+    "FOOTER": "© mobi.mapr - Baden-Württemberg Institut für Nachhaltige Mobilität",
+    "PUBLIC_PROJECTS": {
+      "IN_FOCUS": "Im Fokus",
+      "MORE": "Alle öffentlichen Projekte ansehen"
+    }
   },
   "MAINTENANCE": {
     "TITLE": "Wir verbessern mobi.mapr",
@@ -576,7 +581,6 @@
       "states": "Bundesländer",
       "statesDescription": "Bundesländer ermöglichen es dir, Regionen auf der Karte zu filtern. Während dies die Daten überhaupt nicht beeinflusst, ermöglicht es einen besseren Vergleich sowie die Filterung der Top-100-Rankings.",
       "filterButton": "Filtern",
-      "resetButton": "Filter zurücksetzen",
       "infoTabs": {
         "general": "Allgemein",
         "generalContent": {
@@ -710,7 +714,8 @@
         }
       }
     },
-    "createdOn": "Erstellt am"
+    "createdOn": "Erstellt am",
+    "resetView": "Alle Filter und Auswahlen zurücksetzen"
   },
   "filterDialog": {
     "title": "Filter konfigurieren",
@@ -990,7 +995,8 @@
     "loadError": "Fehler beim Laden der Projekte.",
     "ungrouped": "Einzelne Projekte",
     "pinned": "Angepinnt",
-    "status": "Status"
+    "status": "Status",
+    "publicProjects": "Öffentliche Projekte"
   },
   "groupOverview": {
     "title": "Projekte in {{groupName}}",
@@ -1089,5 +1095,34 @@
         "text": "Erkunde die Karte jetzt selbst. Über diesen Button kannst du die Tour jederzeit erneut starten."
       }
     }
+  },
+  "publicProjects": {
+    "title": "Öffentliche Projekte",
+    "subtitle": "Wie schnell erreichst du die Orte deines Alltags? Entdecke die Projekte – und die Orte, an denen es schon gut klappt.",
+    "loadError": "Die Projekte konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "empty": "Es gibt noch keine öffentlichen Projekte.",
+    "germanyWide": "Deutschlandweit",
+    "states": "{{names}}",
+    "statesCount": "{{count}} Bundesländer",
+    "showOnMap": "Auf der Karte zeigen",
+    "open": "Projekt öffnen",
+    "background": "Hintergrund",
+    "backToStart": "Zur Startseite",
+    "inFocus": "Im Fokus",
+    "allProjects": "Alle Projekte",
+    "projects": "Projekte",
+    "filterByTopic": "Nach Thema filtern",
+    "allTopics": "Alle",
+    "state": "Bundesland",
+    "allStates": "Alle Bundesländer",
+    "hereItWorks": "Hier klappt's: {{place}}",
+    "noMatches": "Für diese Auswahl gibt es noch keine Projekte.",
+    "resetFilters": "Filter zurücksetzen",
+    "close": "Schließen",
+    "variantsOne": "+1 Variante",
+    "variantsMany": "+{{count}} Varianten",
+    "alsoExplore": "Auch entdecken",
+    "moreViews": "Weitere Ansichten"
   }
 }

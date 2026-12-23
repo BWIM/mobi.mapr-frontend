@@ -1,0 +1,95 @@
+@let project = card.project;
+<div class="flex h-full flex-col overflow-y-auto bg-[var(--secondary-color)] text-[var(--primary-color)]">
+  <div class="relative flex-none">
+    <app-public-project-thumbnail [seed]="project.project_id" [src]="card.thumbnailUrl" />
+    <button type="button" mat-dialog-close [attr.aria-label]="'publicProjects.close' | translate"
+      class="absolute right-3 top-3 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--background-color)]/90 text-[var(--primary-color)] hover:bg-[var(--background-color)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </div>
+
+  <div class="flex flex-1 flex-col gap-4 px-6 pb-7 pt-5 md:px-8">
+    <p class="text-sm text-white/60">
+      @if (project.topic) {
+        {{ project.topic.name }} ·
+      }
+      {{ card.region.key | translate: card.region.params }}
+    </p>
+
+    <h2 class="m-0 text-2xl font-bold leading-tight text-[var(--primary-color)] md:text-3xl">
+      {{ project.question || project.display_name }}
+    </h2>
+    @if (project.question) {
+      <p class="-mt-2 text-sm text-white/60">{{ project.display_name }}</p>
+    }
+
+    @if (project.headline; as headline) {
+      <p class="text-base leading-relaxed text-white/85">
+        <span class="mr-1 text-2xl font-bold text-[var(--primary-color)]">{{ card.headlineValue }}</span>
+        {{ headline.text }}
+      </p>
+    }
+
+    @if (project.highlight; as highlight) {
+      <div class="flex flex-col gap-1.5 border-t border-white/10 pt-4">
+        <p class="flex items-center gap-2 font-bold">
+          <app-public-project-hex [size]="14" />
+          {{ 'publicProjects.hereItWorks' | translate: { place: highlight.title } }}
+        </p>
+        <p class="leading-relaxed text-white/85">{{ card.highlightText }}</p>
+        @if (card.mapParams) {
+          <a routerLink="/dashboard" [queryParams]="card.mapParams"
+            class="inline-flex items-center gap-1 self-start font-bold text-[var(--primary-color)] no-underline hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            {{ 'publicProjects.showOnMap' | translate }}
+            <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">arrow_forward</mat-icon>
+          </a>
+        }
+      </div>
+    }
+
+    @if (card.variantCount) {
+      <section class="flex flex-col gap-3 border-0 border-t border-solid border-white/10 pt-4" aria-labelledby="public-project-variants">
+        <h3 id="public-project-variants" class="m-0 text-sm font-normal text-white/60">{{ 'publicProjects.alsoExplore' | translate }}</h3>
+        @for (group of card.variantGroups; track group.id) {
+          <div>
+            @if (card.variantGroups.length > 1) {
+              <p class="m-0 mb-1 text-xs font-bold uppercase tracking-wider text-white/50">{{ group.shortName }}</p>
+            }
+            <ul class="m-0 list-none p-0">
+              @for (variant of group.variants; track variant.projectId) {
+                <li>
+                  <a routerLink="/dashboard" [queryParams]="variant.params"
+                    class="flex min-h-11 items-center justify-between gap-3 border-0 border-b border-solid border-white/10 px-1 text-[var(--primary-color)] no-underline hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                    <span class="inline-flex items-center gap-2.5">
+                      <app-public-project-hex [size]="10" [outline]="true" />
+                      {{ variant.name }}
+                    </span>
+                    <mat-icon class="!h-4 !w-4 !text-base text-white/50" aria-hidden="true">arrow_forward</mat-icon>
+                  </a>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </section>
+    }
+
+    @if (project.description) {
+      <p class="border-t border-white/10 pt-4 text-sm leading-relaxed text-white/70">{{ project.description }}</p>
+    }
+
+    <div class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
+      <a routerLink="/dashboard" [queryParams]="card.openParams"
+        class="inline-flex min-h-12 items-center rounded-lg bg-[var(--primary-color)] px-6 font-bold text-[var(--background-color)] no-underline transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+        {{ 'publicProjects.open' | translate }}
+      </a>
+      @if (project.blog_url) {
+        <a [href]="project.blog_url" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 text-sm text-white/70 hover:text-white">
+          {{ 'publicProjects.background' | translate }}
+          <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">open_in_new</mat-icon>
+        </a>
+      }
+    </div>
+  </div>
+</div>

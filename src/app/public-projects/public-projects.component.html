@@ -1,0 +1,163 @@
+<div class="relative min-h-screen overflow-hidden bg-[var(--background-color)] text-[var(--primary-color)]">
+  <!-- Logo motif, top right -->
+  <svg viewBox="0 0 400 462" aria-hidden="true" focusable="false"
+    class="pointer-events-none absolute -right-24 -top-32 hidden w-[440px] opacity-[0.12] md:block">
+    <g fill="none" stroke="#ffffff" stroke-width="10">
+      <polygon points="200,10 390,120 390,342 200,452 10,342 10,120" />
+      <polygon points="200,60 347,145 347,317 200,402 53,317 53,145" />
+      <polygon points="200,110 304,170 304,292 200,352 96,292 96,170" />
+      <polygon points="200,160 261,195 261,267 200,302 139,267 139,195" />
+    </g>
+  </svg>
+
+  <div class="relative mx-auto max-w-7xl px-4 py-8 md:px-14 md:py-11">
+    <header class="mb-8">
+      <div class="mb-8 flex items-center justify-between gap-4">
+        <a routerLink="/landing" [queryParams]="{ redirect: 'false' }"
+          class="inline-flex items-center gap-3 text-[var(--primary-color)] no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          [attr.aria-label]="'publicProjects.backToStart' | translate">
+          <img src="assets/images/logo.png" alt="" class="h-8 w-auto">
+          <span class="text-lg font-bold">mobi.mapr</span>
+        </a>
+        <div class="flex gap-1" role="group" [attr.aria-label]="'language.select' | translate">
+          @for (language of languages; track language.code) {
+            <button type="button" (click)="switchLanguage(language.code)"
+              [attr.aria-pressed]="lang() === language.code"
+              [class]="lang() === language.code ? 'border-[var(--primary-color)] text-[var(--primary-color)]' : 'border-transparent text-white/60 hover:text-white'"
+              class="cursor-pointer border-0 border-b-2 border-solid bg-transparent px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+              {{ language.name }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <h1 class="mb-3 text-4xl font-bold leading-tight md:text-5xl">{{ 'publicProjects.title' | translate }}</h1>
+      <p class="max-w-2xl text-lg leading-relaxed text-white/70">{{ 'publicProjects.subtitle' | translate }}</p>
+    </header>
+
+    @if (loading()) {
+      <div class="flex justify-center py-16">
+        <mat-spinner diameter="48" />
+      </div>
+    } @else if (failed()) {
+      <div class="rounded-lg border border-solid border-red-300 bg-red-50 px-5 py-4 text-red-800" role="alert">
+        <p class="mb-3">{{ 'publicProjects.loadError' | translate }}</p>
+        <button type="button" (click)="retry()"
+          class="cursor-pointer rounded-md border border-solid border-red-400 bg-transparent px-3 py-1.5 text-sm text-red-800 hover:bg-red-100">
+          {{ 'publicProjects.retry' | translate }}
+        </button>
+      </div>
+    } @else if (isEmpty()) {
+      <p class="py-16 text-center text-lg">{{ 'publicProjects.empty' | translate }}</p>
+    } @else {
+      @if (featuredCards().length) {
+        <section class="mb-12" aria-labelledby="public-projects-featured">
+          <h2 id="public-projects-featured" class="mb-4 text-sm font-bold uppercase tracking-wider text-white/60">
+            {{ 'publicProjects.inFocus' | translate }}
+          </h2>
+          <ul class="m-0 grid list-none grid-cols-1 gap-7 p-0 md:grid-cols-2 lg:grid-cols-3">
+            @for (card of featuredCards(); track card.project.share_key) {
+              <li>
+                <app-public-project-story-card [card]="card" />
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <section aria-labelledby="public-projects-all">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-6 border-0 border-b border-solid border-white/10 pb-5">
+          <div class="flex flex-col gap-3">
+            <h2 id="public-projects-all" class="text-sm font-bold uppercase tracking-wider text-white/60">
+              {{ (hasFeatured() ? 'publicProjects.allProjects' : 'publicProjects.projects') | translate }}
+            </h2>
+            @if (showTopicFilter()) {
+              <div class="flex flex-wrap gap-2" role="group" [attr.aria-label]="'publicProjects.filterByTopic' | translate">
+                <button type="button" (click)="selectTopic(null)" [attr.aria-pressed]="activeTopic() === null"
+                  class="topic-chip" [class.topic-chip--on]="activeTopic() === null">
+                  {{ 'publicProjects.allTopics' | translate }} <span class="topic-chip__count">{{ projectCount() }}</span>
+                </button>
+                @for (entry of topics(); track entry.topic.slug) {
+                  <button type="button" (click)="selectTopic(entry.topic.slug)" [attr.aria-pressed]="activeTopic() === entry.topic.slug"
+                    class="topic-chip" [class.topic-chip--on]="activeTopic() === entry.topic.slug">
+                    {{ entry.topic.name }} <span class="topic-chip__count">{{ entry.count }}</span>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+          @if (showStateFilter()) {
+            <label class="flex flex-col gap-1.5 text-sm text-white/60">
+              {{ 'publicProjects.state' | translate }}
+              <select (change)="selectState($any($event.target).value)"
+                class="min-h-10 min-w-56 cursor-pointer rounded-lg border border-solid border-white/30 bg-[var(--background-color)] px-3 text-base text-[var(--primary-color)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                <option value="" [selected]="selectedStateId() === null">{{ 'publicProjects.allStates' | translate }}</option>
+                @for (state of states(); track state.id) {
+                  <option [value]="state.id" [selected]="selectedStateId() === state.id">{{ state.name }}</option>
+                }
+              </select>
+            </label>
+          }
+        </div>
+
+        @if (cards().length) {
+          <ul class="m-0 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 lg:grid-cols-4">
+            @for (card of cards(); track card.project.share_key) {
+              @let project = card.project;
+              <li>
+                <button type="button" (click)="openDetail(card)"
+                  class="flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-xl border border-solid border-white/10 bg-[var(--secondary-color)] p-0 text-left text-[var(--primary-color)] transition hover:border-white/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  <app-public-project-thumbnail [seed]="project.project_id" [src]="card.thumbnailUrl" />
+                  <span class="flex flex-1 flex-col gap-2 px-4 pb-4 pt-3">
+                    <span class="text-xs text-white/60">
+                      @if (project.topic) {
+                        {{ project.topic.name }} ·
+                      }
+                      {{ card.region.key | translate: card.region.params }}
+                    </span>
+                    <span class="text-lg font-bold leading-snug">{{ project.question || project.display_name }}</span>
+                    @if (project.headline; as headline) {
+                      <span class="text-sm leading-snug text-white/80">
+                        <b class="text-[var(--primary-color)]">{{ card.headlineValue }}</b> {{ headline.text }}
+                      </span>
+                    }
+                    <span class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs text-white/70">
+                      @if (project.highlight; as highlight) {
+                        <span class="inline-flex items-center gap-1.5">
+                          <app-public-project-hex [size]="9" />
+                          {{ highlight.title }}
+                        </span>
+                      }
+                      @if (card.variantCount) {
+                        <span class="inline-flex items-center gap-1.5">
+                          <app-public-project-hex [size]="8" [outline]="true" />
+                          {{ (card.variantCount === 1 ? 'publicProjects.variantsOne' : 'publicProjects.variantsMany') | translate: { count: card.variantCount } }}
+                        </span>
+                      }
+                    </span>
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="py-12 text-center">
+            <p class="mb-4 text-lg">{{ 'publicProjects.noMatches' | translate }}</p>
+            <button type="button" (click)="resetFilters()"
+              class="cursor-pointer rounded-lg border border-solid border-white/40 bg-transparent px-4 py-2 text-[var(--primary-color)] hover:border-white">
+              {{ 'publicProjects.resetFilters' | translate }}
+            </button>
+          </div>
+        }
+      </section>
+    }
+
+    <footer class="mt-14 text-center">
+      <a routerLink="/login"
+        class="inline-flex items-center gap-2 text-[0.95rem] text-[var(--primary-color)] opacity-85 hover:opacity-100">
+        <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">login</mat-icon>
+        {{ 'LANDING.CARDS.LOGIN.BUTTON' | translate }}
+      </a>
+    </footer>
+  </div>
+</div>
