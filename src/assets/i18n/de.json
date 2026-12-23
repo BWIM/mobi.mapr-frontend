@@ -241,17 +241,14 @@
     "message": "Die Anwendung wird derzeit gewartet. Bitte versuche es später erneut."
   },
   "LANDING": {
+    "OPENS_IN_NEW_TAB": "öffnet in neuem Tab",
     "TITLE": "Willkommen bei mobi.mapr",
     "SUBTITLE": "Entdecke die Mobilitätsqualität in deiner Region",
     "LOGO_LINK_ARIA": "Zur BWIM-Webseite",
     "CARDS": {
       "PROJECT_MAIN_SITE": {
-        "TITLE": "Projekt-Hauptseite",
-        "DESCRIPTION": "Besuche die Projektseite von mobi.mapr mit allen Informationen"
-      },
-      "TRY_OUT": {
-        "TITLE": "Wie gut ist die Alltagsmobilität in Deutschland?",
-        "DESCRIPTION": "mobi.mapr direkt ausprobieren!"
+        "TITLE": "Mehr über mobi.mapr",
+        "DESCRIPTION": "Hintergründe und alle Informationen zum Projekt auf unserer Projektseite"
       },
       "LOGIN": {
         "BUTTON": "Zur Anmeldung"
@@ -261,7 +258,11 @@
         "DESCRIPTION": "Alle Projekte, die du ausprobieren kannst"
       }
     },
-    "FOOTER": "© mobi.mapr - Baden-Württemberg Institut für Nachhaltige Mobilität"
+    "FOOTER": "© mobi.mapr - Baden-Württemberg Institut für Nachhaltige Mobilität",
+    "PUBLIC_PROJECTS": {
+      "IN_FOCUS": "Im Fokus",
+      "MORE": "Alle öffentlichen Projekte ansehen"
+    }
   },
   "MAINTENANCE": {
     "TITLE": "Wir verbessern mobi.mapr",
@@ -1118,6 +1119,10 @@
     "hereItWorks": "Hier klappt's: {{place}}",
     "noMatches": "Für diese Auswahl gibt es noch keine Projekte.",
     "resetFilters": "Filter zurücksetzen",
-    "close": "Schließen"
+    "close": "Schließen",
+    "variantsOne": "+1 Variante",
+    "variantsMany": "+{{count}} Varianten",
+    "alsoExplore": "Auch entdecken",
+    "moreViews": "Weitere Ansichten"
   }
 }

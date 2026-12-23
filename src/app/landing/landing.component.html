@@ -39,80 +39,69 @@
             </p>
         </div>
 
+        <!-- Featured public projects, with the way to all of them -->
+        @if (featuredProjects().length) {
+            <section class="mb-14" aria-labelledby="landing-public-projects">
+                <h2 id="landing-public-projects" class="mb-5 text-sm font-bold uppercase tracking-wider text-[var(--primary-color)] opacity-60">
+                    {{ 'LANDING.PUBLIC_PROJECTS.IN_FOCUS' | translate }}
+                </h2>
+                <ul class="m-0 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2">
+                    @for (card of featuredProjects(); track card.project.share_key) {
+                        <li><app-public-project-story-card [card]="card" /></li>
+                    }
+                </ul>
+                <div class="mt-6 text-center">
+                    <a routerLink="/projects"
+                        class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-solid border-[var(--primary-color)]/40 px-5 text-[var(--primary-color)] no-underline transition hover:border-[var(--primary-color)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                        {{ 'LANDING.PUBLIC_PROJECTS.MORE' | translate }}
+                        <span class="material-icons text-base! leading-none" aria-hidden="true">arrow_forward</span>
+                    </a>
+                </div>
+            </section>
+        }
+
         <!-- Main Actions -->
         <div class="space-y-4 mb-14">
-            <!-- Project Main Site (Primary) -->
-            <a (click)="openExternalLink(externalLinks.projectMainSite)"
-                class="group flex cursor-pointer items-center justify-between rounded-xl border border-[var(--primary-color)] p-6 text-inherit no-underline shadow-[0_2px_8px_rgba(15,23,42,0.06)] transition duration-200 hover:-translate-y-px hover:border-teal-200 hover:bg-teal-50 hover:shadow-[0_8px_20px_rgba(20,184,166,0.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]">
-                <div class="flex items-center gap-4">
-                    <div
-                        class="flex h-12 w-12 items-center justify-center rounded-full bg-blue-200 shadow-sm transition-colors group-hover:bg-blue-300">
-                        <span class="material-icons text-lg! leading-none text-blue-700">public</span>
-                    </div>
-                    <div>
-                        <div class="mb-1 flex items-center gap-2">
+            <!-- Project website: same calm card style as the catalog -->
+            <a [href]="externalLinks.projectMainSite" target="_blank" rel="noopener noreferrer"
+                class="group flex items-center gap-4 rounded-2xl border border-solid border-white/10 bg-[var(--secondary-color)]/50 p-5 text-[var(--primary-color)] no-underline transition hover:border-white/40 hover:bg-[var(--secondary-color)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                <span class="relative flex h-14 w-12 flex-none items-center justify-center text-white/70 transition-colors group-hover:text-white">
+                    <app-public-project-hex class="absolute inset-0 items-center justify-center" [size]="48" [outline]="true" />
+                    <span class="material-icons text-xl! leading-none" aria-hidden="true">info_outline</span>
+                </span>
+                <span class="flex min-w-0 flex-1 flex-col gap-1">
+                    <span class="text-lg font-bold">{{ 'LANDING.CARDS.PROJECT_MAIN_SITE.TITLE' | translate }}</span>
+                    <span class="text-sm leading-snug text-white/70">{{ 'LANDING.CARDS.PROJECT_MAIN_SITE.DESCRIPTION' | translate }}</span>
+                </span>
+                <span class="hidden text-sm text-white/50 sm:inline">mobimapr.bw-im.de</span>
+                <span class="material-icons text-base! leading-none text-white/50 transition-colors group-hover:text-white" aria-hidden="true">open_in_new</span>
+                <span class="sr-only">{{ 'LANDING.OPENS_IN_NEW_TAB' | translate }}</span>
+            </a>
+
+            @if (!featuredProjects().length) {
+                <!-- Public project catalog -->
+                <a routerLink="/projects"
+                    class="group flex cursor-pointer items-center justify-between rounded-xl border border-[var(--primary-color)] p-6 text-inherit no-underline shadow-[0_2px_8px_rgba(15,23,42,0.06)] transition duration-200 hover:-translate-y-px hover:border-teal-200 hover:bg-teal-50 hover:shadow-[0_8px_20px_rgba(20,184,166,0.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 transition-colors group-hover:bg-amber-200">
+                            <span class="material-icons text-base! leading-none text-amber-600">auto_awesome</span>
+                        </div>
+                        <div>
                             <h3 class="text-lg font-medium text-[var(--primary-color)] group-hover:text-[var(--secondary-color)]">
                                 {{
-                                'LANDING.CARDS.PROJECT_MAIN_SITE.TITLE' |
-                                translate
-                                }}
-                            </h3>
+                                'LANDING.CARDS.PUBLIC_PROJECTS.TITLE' | translate }}</h3>
+                            <p class="text-sm text-[var(--primary-color)] group-hover:text-[var(--secondary-color)]">
+                                {{
+                                'LANDING.CARDS.PUBLIC_PROJECTS.DESCRIPTION' | translate }}
+                            </p>
                         </div>
-                        <p class="text-sm text-[var(--primary-color)] group-hover:text-[var(--secondary-color)]">
-                            {{
-                            'LANDING.CARDS.PROJECT_MAIN_SITE.DESCRIPTION' |
-                            translate
-                            }}
-                        </p>
                     </div>
-                </div>
-                <span
-                    class="material-icons text-base! leading-none text-gray-400 transition-colors group-hover:text-blue-600">open_in_new</span>
-            </a>
+                    <span
+                        class="material-icons text-base! leading-none text-gray-400 transition-colors group-hover:text-amber-600">arrow_forward</span>
+                </a>
+            }
 
-            <!-- Public project catalog -->
-            <a routerLink="/projects"
-                class="group flex cursor-pointer items-center justify-between rounded-xl border border-[var(--primary-color)] p-6 text-inherit no-underline shadow-[0_2px_8px_rgba(15,23,42,0.06)] transition duration-200 hover:-translate-y-px hover:border-teal-200 hover:bg-teal-50 hover:shadow-[0_8px_20px_rgba(20,184,166,0.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]">
-                <div class="flex items-center gap-4">
-                    <div
-                        class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 transition-colors group-hover:bg-amber-200">
-                        <span class="material-icons text-base! leading-none text-amber-600">auto_awesome</span>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-medium text-[var(--primary-color)] group-hover:text-[var(--secondary-color)]">
-                            {{
-                            'LANDING.CARDS.PUBLIC_PROJECTS.TITLE' | translate }}</h3>
-                        <p class="text-sm text-[var(--primary-color)] group-hover:text-[var(--secondary-color)]">
-                            {{
-                            'LANDING.CARDS.PUBLIC_PROJECTS.DESCRIPTION' | translate }}
-                        </p>
-                    </div>
-                </div>
-                <span
-                    class="material-icons text-base! leading-none text-gray-400 transition-colors group-hover:text-amber-600">arrow_forward</span>
-            </a>
-
-            <!-- Big project try out -->
-            <a (click)="openExternalLink(externalLinks.bigProjectTryOut)"
-                class="group flex cursor-pointer items-center justify-between rounded-xl border border-[var(--primary-color)] p-6 text-inherit no-underline shadow-[0_2px_8px_rgba(15,23,42,0.06)] transition duration-200 hover:-translate-y-px hover:border-teal-200 hover:bg-teal-50 hover:shadow-[0_8px_20px_rgba(20,184,166,0.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]">
-                <div class="flex items-center gap-4">
-                    <div
-                        class="flex h-10 w-10 items-center justify-center rounded-full bg-teal-100 transition-colors group-hover:bg-teal-200">
-                        <span class="material-icons text-base! leading-none text-teal-600">explore</span>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-medium text-[var(--primary-color)] group-hover:text-[var(--secondary-color)]">
-                            {{
-                            'LANDING.CARDS.TRY_OUT.TITLE' | translate }}</h3>
-                        <p class="text-sm text-[var(--primary-color)] group-hover:text-[var(--secondary-color)]">
-                            {{
-                            'LANDING.CARDS.TRY_OUT.DESCRIPTION' | translate }}
-                        </p>
-                    </div>
-                </div>
-                <span
-                    class="material-icons text-base! leading-none text-gray-400 transition-colors group-hover:text-teal-600">open_in_new</span>
-            </a>
         </div>
 
         <!-- Login Section -->

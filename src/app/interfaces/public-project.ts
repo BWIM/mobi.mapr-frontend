@@ -24,6 +24,13 @@ export interface PublicProjectTopic {
   order: number;
 }
 
+/** Other projects the card's share key opens, from one project group. */
+export interface PublicProjectVariantGroup {
+  id: number;
+  display_name: string;
+  projects: { project_id: number; display_name: string }[];
+}
+
 /** One card of the public project catalog (GET /public-projects/), in the requested language. */
 export interface PublicProject {
   share_key: string;
@@ -36,9 +43,13 @@ export interface PublicProject {
   topic: PublicProjectTopic | null;
   /** Question the project answers; the card's headline. */
   question: string;
+  /** Path of the card image on the API host; null = placeholder. */
+  thumbnail_url: string | null;
   headline: PublicProjectHeadline | null;
   highlight: PublicProjectHighlight | null;
   groups: { id: number; display_name: string }[];
+  /** Variants of the card: open with the same share key and their project id. */
+  variant_groups: PublicProjectVariantGroup[];
   profiles: { id: number; display_name: string }[];
   /** `null` = no restriction (all states the data covers). */
   states: { id: number; name: string }[] | null;

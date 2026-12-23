@@ -4,7 +4,11 @@ import {
   formatStoryValue,
   publicProjectQueryParams,
   publicProjectRegion,
+  shortVariantNames,
+  toPublicProjectCard,
 } from './public-project-card.util';
+import { PublicProject } from '../interfaces/public-project';
+import { environment } from '../../environments/environment';
 
 describe('public project card formatting', () => {
   it('formats percentages the way each language writes them', () => {
@@ -57,6 +61,8 @@ describe('publicProjectRegion', () => {
 
   it('names up to three states, then counts them', () => {
     expect(publicProjectRegion({ states: null }).key).toBe('publicProjects.germanyWide');
+    const allStates = Array.from({ length: 16 }, (_, index) => state(index + 1));
+    expect(publicProjectRegion({ states: allStates }).key).toBe('publicProjects.germanyWide');
     expect(publicProjectRegion({ states: [state(1), state(2)] }).params).toEqual({ names: 'State 1, State 2' });
     expect(publicProjectRegion({ states: [1, 2, 3, 4].map(state) })).toEqual({
       key: 'publicProjects.statesCount',
@@ -71,5 +77,57 @@ describe('coversState', () => {
     expect(coversState({ states: [] }, 7)).toBeTrue();
     expect(coversState({ states: [{ id: 7, name: 'Bayern' }] }, 7)).toBeTrue();
     expect(coversState({ states: [{ id: 1, name: 'Berlin' }] }, 7)).toBeFalse();
+  });
+});
+
+describe('variants', () => {
+  it('drops the name part all variants share', () => {
+    expect(
+      shortVariantNames([
+        'Alltagsmobilität - Persona - Auszubildende:r mit PKW',
+        'Alltagsmobilität - Persona - Auszubildende:r ohne PKW',
+        'Alltagsmobilität - Persona - Erwerbstätige:r ohne PKW',
+      ])
+    ).toEqual(['Auszubildende:r mit PKW', 'Auszubildende:r ohne PKW', 'Erwerbstätige:r ohne PKW']);
+    expect(shortVariantNames(['Eisdielen', 'Eiscafés'])).toEqual(['Eisdielen', 'Eiscafés']);
+    expect(shortVariantNames(['A - B'])).toEqual(['A - B']);
+    expect(shortVariantNames(['Alltagsmobilität – Personas', 'Alltagsmobilität – Raumtypen (RegioStar 7)'])).toEqual([
+      'Personas',
+      'Raumtypen (RegioStar 7)',
+    ]);
+  });
+
+  it('opens each variant with the share key and its project id, counting projects once', () => {
+    const project = {
+      share_key: 'alltag',
+      project_id: 40,
+      headline: null,
+      highlight: null,
+      states: null,
+      variant_groups: [
+        { id: 1, display_name: 'Persona', projects: [{ project_id: 25, display_name: 'A - Persona - X' }, { project_id: 26, display_name: 'A - Persona - Y' }] },
+        { id: 2, display_name: 'RegioStar7', projects: [{ project_id: 21, display_name: 'Metropolen' }, { project_id: 25, display_name: 'X' }] },
+      ],
+    } as unknown as PublicProject;
+    const card = toPublicProjectCard(project, 'de');
+    expect(card.variantCount).toBe(3);
+    expect(card.variantGroups[0].variants.map((variant) => variant.name)).toEqual(['X', 'Y']);
+    expect(card.variantGroups[0].variants[0].params).toEqual({ share_key: 'alltag', project_id: '25' });
+    expect(card.variantGroups.map((group) => group.shortName)).toEqual(['Persona', 'RegioStar7']);
+    expect(card.thumbnailUrl).toBeNull();
+  });
+});
+
+describe('thumbnail', () => {
+  it('loads the card image from the API host', () => {
+    const project = {
+      share_key: 'alltag',
+      project_id: 40,
+      headline: null,
+      highlight: null,
+      states: null,
+      thumbnail_url: '/api/v1/public-projects/3/thumbnail/?v=1',
+    } as unknown as PublicProject;
+    expect(toPublicProjectCard(project, 'de').thumbnailUrl).toBe(`${environment.baseUrl}/api/v1/public-projects/3/thumbnail/?v=1`);
   });
 });

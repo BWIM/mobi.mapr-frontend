@@ -16,6 +16,7 @@ const project = (overrides: Partial<PublicProject> = {}): PublicProject => ({
   featured: false,
   topic: null,
   question: 'How quickly can you get fresh bread rolls?',
+  thumbnail_url: null,
   headline: { value: 78, unit: '%', text: 'reach a bakery within 15 minutes' },
   highlight: {
     title: 'Tübingen',
@@ -26,6 +27,7 @@ const project = (overrides: Partial<PublicProject> = {}): PublicProject => ({
   groups: [{ id: 1, display_name: 'Food' }],
   profiles: [],
   states: null,
+  variant_groups: [],
   features: {} as PublicProject['features'],
   blog_url: null,
   license_info: null,
@@ -152,6 +154,35 @@ describe('PublicProjectsComponent', () => {
     expect(open).toHaveBeenCalled();
     expect((open.calls.mostRecent().args[1]?.data as PublicProjectCard).project.share_key).toBe('bakeries');
     dialog.closeAll();
+  });
+
+  it('shows the variant count on a compact card', () => {
+    const fixture = render([
+      project({
+        variant_groups: [{ id: 1, display_name: 'Persona', projects: [{ project_id: 2, display_name: 'A' }, { project_id: 3, display_name: 'B' }] }],
+      }),
+    ]);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('publicProjects.variantsMany');
+  });
+
+  it('lists the variant groups of a featured project as chips', () => {
+    const fixture = render([
+      project({
+        featured: true,
+        variant_groups: [
+          { id: 1, display_name: 'Alltag – Personas', projects: [{ project_id: 2, display_name: 'A' }, { project_id: 3, display_name: 'B' }] },
+          { id: 2, display_name: 'Alltag – Raumtypen', projects: [{ project_id: 4, display_name: 'C' }] },
+        ],
+      }),
+    ]);
+    const chips = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('app-public-project-story-card li button'));
+    expect(chips.map((chip) => chip.textContent!.replace(/\s+/g, ' ').trim())).toEqual(['Personas 2', 'Raumtypen 1']);
+  });
+
+  it('shows the card image when there is one', () => {
+    const fixture = render([project({ thumbnail_url: '/api/v1/public-projects/1/thumbnail/?v=1' })]);
+    const image = (fixture.nativeElement as HTMLElement).querySelector('app-public-project-thumbnail img');
+    expect(image?.getAttribute('src')).toContain('/api/v1/public-projects/1/thumbnail/?v=1');
   });
 
   it('reloads after a failed request', () => {

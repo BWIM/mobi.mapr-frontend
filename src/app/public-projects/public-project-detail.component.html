@@ -1,7 +1,7 @@
 @let project = card.project;
 <div class="flex h-full flex-col overflow-y-auto bg-[var(--secondary-color)] text-[var(--primary-color)]">
   <div class="relative flex-none">
-    <app-public-project-thumbnail [seed]="project.project_id" />
+    <app-public-project-thumbnail [seed]="project.project_id" [src]="card.thumbnailUrl" />
     <button type="button" mat-dialog-close [attr.aria-label]="'publicProjects.close' | translate"
       class="absolute right-3 top-3 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--background-color)]/90 text-[var(--primary-color)] hover:bg-[var(--background-color)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
       <mat-icon aria-hidden="true">close</mat-icon>
@@ -45,6 +45,33 @@
           </a>
         }
       </div>
+    }
+
+    @if (card.variantCount) {
+      <section class="flex flex-col gap-3 border-0 border-t border-solid border-white/10 pt-4" aria-labelledby="public-project-variants">
+        <h3 id="public-project-variants" class="m-0 text-sm font-normal text-white/60">{{ 'publicProjects.alsoExplore' | translate }}</h3>
+        @for (group of card.variantGroups; track group.id) {
+          <div>
+            @if (card.variantGroups.length > 1) {
+              <p class="m-0 mb-1 text-xs font-bold uppercase tracking-wider text-white/50">{{ group.shortName }}</p>
+            }
+            <ul class="m-0 list-none p-0">
+              @for (variant of group.variants; track variant.projectId) {
+                <li>
+                  <a routerLink="/dashboard" [queryParams]="variant.params"
+                    class="flex min-h-11 items-center justify-between gap-3 border-0 border-b border-solid border-white/10 px-1 text-[var(--primary-color)] no-underline hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                    <span class="inline-flex items-center gap-2.5">
+                      <app-public-project-hex [size]="10" [outline]="true" />
+                      {{ variant.name }}
+                    </span>
+                    <mat-icon class="!h-4 !w-4 !text-base text-white/50" aria-hidden="true">arrow_forward</mat-icon>
+                  </a>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </section>
     }
 
     @if (project.description) {

@@ -1,23 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { catchError, map, of, startWith, switchMap } from 'rxjs';
-import { PublicProject, PublicProjectTopic } from '../interfaces/public-project';
+import { TranslateModule } from '@ngx-translate/core';
+import { PublicProjectTopic } from '../interfaces/public-project';
 import { LanguageService } from '../services/language.service';
-import { ProjectsService } from '../services/project.service';
+import { injectPublicCatalog } from './public-catalog';
 import { PublicProjectCard, coversState, toPublicProjectCard } from './public-project-card.util';
 import { openPublicProjectDetail } from './public-project-detail.component';
 import { PublicProjectHexComponent } from './public-project-hex.component';
+import { PublicProjectStoryCardComponent } from './public-project-story-card.component';
 import { PublicProjectThumbnailComponent } from './public-project-thumbnail.component';
-
-type CatalogState =
-  | { status: 'loading' }
-  | { status: 'error' }
-  | { status: 'ready'; projects: PublicProject[] };
 
 /** Filters appear from this many projects on; below, they would only add noise. */
 export const FILTER_MIN_PROJECTS = 8;
@@ -38,6 +32,7 @@ export const TOPIC_QUERY_PARAM = 'topic';
     MatProgressSpinnerModule,
     TranslateModule,
     PublicProjectHexComponent,
+    PublicProjectStoryCardComponent,
     PublicProjectThumbnailComponent,
   ],
   templateUrl: './public-projects.component.html',
@@ -45,42 +40,19 @@ export const TOPIC_QUERY_PARAM = 'topic';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicProjectsComponent {
-  private projectsService = inject(ProjectsService);
   private languageService = inject(LanguageService);
-  private translate = inject(TranslateService);
   private dialog = inject(MatDialog);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private catalog = injectPublicCatalog();
 
   readonly languages = this.languageService.availableLanguages;
+  readonly lang = this.catalog.lang;
 
-  readonly lang = toSignal(this.translate.onLangChange.pipe(map((event) => event.lang)), {
-    initialValue: this.languageService.getCurrentLanguage(),
-  });
-
-  /** Bumped by "try again"; together with the language it triggers a (re)load. */
-  private reloads = signal(0);
-
-  private readonly state = toSignal(
-    toObservable(computed(() => ({ lang: this.lang(), attempt: this.reloads() }))).pipe(
-      switchMap(() =>
-        this.projectsService.getPublicProjects().pipe(
-          map((projects): CatalogState => ({ status: 'ready', projects })),
-          catchError(() => of<CatalogState>({ status: 'error' })),
-          startWith<CatalogState>({ status: 'loading' })
-        )
-      )
-    ),
-    { initialValue: { status: 'loading' } as CatalogState }
-  );
-
+  private readonly state = this.catalog.state;
   readonly loading = computed(() => this.state().status === 'loading');
   readonly failed = computed(() => this.state().status === 'error');
-
-  private readonly projects = computed(() => {
-    const state = this.state();
-    return state.status === 'ready' ? state.projects : [];
-  });
+  private readonly projects = this.catalog.projects;
 
   readonly isEmpty = computed(() => this.state().status === 'ready' && this.projects().length === 0);
 
@@ -185,6 +157,6 @@ export class PublicProjectsComponent {
   }
 
   retry(): void {
-    this.reloads.update((count) => count + 1);
+    this.catalog.retry();
   }
 }

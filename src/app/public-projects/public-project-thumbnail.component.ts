@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { HEXAGON_POINTS } from './public-project-hex.component';
 
 interface Cell {
@@ -12,12 +12,16 @@ const CELL_SCALE = 0.82;
 const RINGS = 5;
 
 /**
- * Thumbnail of a catalog card. Until generated map thumbnails exist this draws a calm
- * honeycomb in the app's colours (no data), varied per project so cards don't look identical.
+ * Image of a catalog card. Without one (or if it fails to load) this draws a calm honeycomb
+ * in the app's colours (no data), varied per project so cards don't look identical.
  */
 @Component({
   selector: 'app-public-project-thumbnail',
   template: `
+    @if (src() && src() !== failedSrc()) {
+      <img [src]="src()" alt="" loading="lazy" decoding="async" (error)="failedSrc.set(src())"
+        class="block h-full w-full bg-[var(--background-color)] object-cover" />
+    } @else {
     <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"
       class="block h-full w-full bg-[var(--background-color)]">
       @for (cell of cells(); track $index) {
@@ -25,13 +29,19 @@ const RINGS = 5;
           [attr.transform]="'translate(' + cell.x + ' ' + cell.y + ') scale(' + scale + ') translate(-50 -57.735)'" />
       }
     </svg>
+    }
   `,
   host: { class: 'block aspect-[16/9] w-full overflow-hidden' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublicProjectThumbnailComponent {
-  /** Seed of the pattern (the project id). */
+  /** Seed of the placeholder pattern (the project id). */
   readonly seed = input(0);
+  /** Card image; null = placeholder. */
+  readonly src = input<string | null>(null);
+
+  /** Image that failed to load: the placeholder shows instead (a new image gets a new try). */
+  protected readonly failedSrc = signal<string | null>(null);
 
   protected readonly points = HEXAGON_POINTS;
   protected readonly scale = (2 * CELL_RADIUS * CELL_SCALE) / 115.47;
