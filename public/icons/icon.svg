@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <g transform="translate(256.0 256.0) scale(1.675299) translate(-205.2 -205.2)">
+  <path d="M 80.804111 133.38 L 80.804111 277.02 L 205.2 348.84 L 329.595889 277.02 L 329.595889 133.38 L 205.2 61.56 z" fill="#9656a2" stroke="#fff" stroke-width="3" stroke-linejoin="miter"/>
+  <path d="M 98.574952 143.64 L 98.574952 266.76 L 205.2 328.32 L 311.825048 266.76 L 311.825048 143.64 L 205.2 82.08 z" fill="#c21807" stroke="#fff" stroke-width="3" stroke-linejoin="miter"/>
+  <path d="M 116.345794 153.9 L 116.345794 256.5 L 205.2 307.8 L 294.054206 256.5 L 294.054206 153.9 L 205.2 102.6 z" fill="#ed7014" stroke="#fff" stroke-width="3" stroke-linejoin="miter"/>
+  <path d="M 134.116635 164.16 L 134.116635 246.24 L 205.2 287.28 L 276.283365 246.24 L 276.283365 164.16 L 205.2 123.12 z" fill="#eed202" stroke="#fff" stroke-width="3" stroke-linejoin="miter"/>
+  <path d="M 151.887476 174.42 L 151.887476 235.98 L 205.2 266.76 L 258.512524 235.98 L 258.512524 174.42 L 205.2 143.64 z" fill="#3cb043" stroke="#fff" stroke-width="3" stroke-linejoin="miter"/>
+  <path d="M 169.658317 184.68 L 169.658317 225.72 L 205.2 246.24 L 240.741683 225.72 L 240.741683 184.68 L 205.2 164.16 z" fill="#32612d" stroke="#fff" stroke-width="3" stroke-linejoin="miter"/>
+  </g>
+</svg>
