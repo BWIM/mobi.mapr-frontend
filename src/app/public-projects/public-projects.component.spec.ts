@@ -156,6 +156,22 @@ describe('PublicProjectsComponent', () => {
     dialog.closeAll();
   });
 
+  it('closes the detail panel when one of its links opens the dashboard', async () => {
+    const fixture = render([project()]);
+    const dialog = TestBed.inject(MatDialog);
+    spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('ul button')!.click();
+    fixture.detectChanges();
+    expect(dialog.openDialogs.length).toBe(1);
+
+    const panel = document.querySelector('.public-project-detail-panel')!;
+    const links = Array.from(panel.querySelectorAll<HTMLAnchorElement>('a[href*="/dashboard"]'));
+    expect(links.length).toBeGreaterThan(0);
+    links[links.length - 1].click();
+    await fixture.whenStable();
+    expect(dialog.openDialogs.length).toBe(0);
+  });
+
   it('shows the variant count on a compact card', () => {
     const fixture = render([
       project({

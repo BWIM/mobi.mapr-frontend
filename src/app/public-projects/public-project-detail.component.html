@@ -38,7 +38,7 @@
         </p>
         <p class="leading-relaxed text-white/85">{{ card.highlightText }}</p>
         @if (card.mapParams) {
-          <a routerLink="/dashboard" [queryParams]="card.mapParams"
+          <a routerLink="/dashboard" [queryParams]="card.mapParams" mat-dialog-close
             class="inline-flex items-center gap-1 self-start font-bold text-[var(--primary-color)] no-underline hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
             {{ 'publicProjects.showOnMap' | translate }}
             <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">arrow_forward</mat-icon>
@@ -58,7 +58,7 @@
             <ul class="m-0 list-none p-0">
               @for (variant of group.variants; track variant.projectId) {
                 <li>
-                  <a routerLink="/dashboard" [queryParams]="variant.params"
+                  <a routerLink="/dashboard" [queryParams]="variant.params" mat-dialog-close
                     class="flex min-h-11 items-center justify-between gap-3 border-0 border-b border-solid border-white/10 px-1 text-[var(--primary-color)] no-underline hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                     <span class="inline-flex items-center gap-2.5">
                       <app-public-project-hex [size]="10" [outline]="true" />
@@ -79,7 +79,7 @@
     }
 
     <div class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
-      <a routerLink="/dashboard" [queryParams]="card.openParams"
+      <a routerLink="/dashboard" [queryParams]="card.openParams" mat-dialog-close
         class="inline-flex min-h-12 items-center rounded-lg bg-[var(--primary-color)] px-6 font-bold text-[var(--background-color)] no-underline transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
         {{ 'publicProjects.open' | translate }}
       </a>

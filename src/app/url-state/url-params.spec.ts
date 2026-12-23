@@ -12,6 +12,7 @@ import {
   parseViewport,
   serializeDashboardUrlState,
   shareDefaultViewQueryParams,
+  shareLinkViewParams,
   shareDefaultViewToParams,
 } from './url-params';
 
@@ -158,6 +159,12 @@ describe('url-params', () => {
   });
 
   describe('share default view', () => {
+    it('opens a share link in its default view unless the link has view params of its own', () => {
+      expect(shareLinkViewParams({ bewertung: 'zeit' }, { share_key: 'abc' })).toEqual({ bewertung: 'zeit' });
+      expect(shareLinkViewParams({ bewertung: 'zeit' }, { share_key: 'abc', map: '7/49/9' })).toEqual({});
+      expect(shareLinkViewParams(null, { share_key: 'abc' })).toEqual({});
+    });
+
     it('detects view params next to access params', () => {
       expect(hasViewStateParams({ share_key: 'abc', project_id: '5', overview: 'true' })).toBeFalse();
       expect(hasViewStateParams({ share_key: 'abc', map: '7/49/9' })).toBeTrue();

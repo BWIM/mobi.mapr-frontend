@@ -1006,6 +1006,9 @@
     "switchHint": "Tip: Switch between projects anytime by clicking the project name, or open this overview via the group icon in the left rail.",
     "switchHintMobile": "Tip: Tap the project field at the bottom to switch projects, or open the group overview via the hive icon on the map."
   },
+  "publicCatalogLink": {
+    "label": "More public projects"
+  },
   "projectSwitcher": {
     "label": "Switch project in group",
     "menuTitle": "Project group",

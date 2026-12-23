@@ -1,6 +1,6 @@
 import { NgClass } from '@angular/common';
 import { Component, signal, inject, effect, untracked, computed, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RailComponent } from '../rail/rail.component';
 import { LeftComponent } from '../left/left.component';
@@ -26,7 +26,7 @@ import { GroupOverviewComponent } from '../../group-overview/group-overview.comp
 import { ProjectNavigationService } from '../../services/project-navigation.service';
 import { LanguageService } from '../../services/language.service';
 import { ReturnUrlService } from '../../auth/return-url.service';
-import { URL_PARAM } from '../../url-state/url-params';
+import { URL_PARAM, shareLinkViewParams } from '../../url-state/url-params';
 import { UrlStateService } from '../../url-state/url-state.service';
 import { TutorialOverlayComponent } from '../../tutorial/tutorial-overlay.component';
 import { TutorialLayout, TutorialService } from '../../tutorial/tutorial.service';
@@ -193,7 +193,7 @@ export class DashboardComponent {
         // Logged-in users always work in project-id mode: translate a share-key link into the
         // matching project (keeping all other view params) instead of ignoring it.
         if (isLoggedIn && shareKey) {
-          await this.resolveShareKeyForLoggedInUser(shareKey, projectId);
+          await this.resolveShareKeyForLoggedInUser(shareKey, projectId, params);
           return;
         }
 
@@ -363,7 +363,7 @@ export class DashboardComponent {
    * user and switches the URL to `project_id` only, keeping all other params. Falls back to the
    * users area when the user has no access to that project.
    */
-  private async resolveShareKeyForLoggedInUser(shareKey: string, projectId?: string): Promise<void> {
+  private async resolveShareKeyForLoggedInUser(shareKey: string, projectId: string | undefined, params: Params): Promise<void> {
     try {
       const siblingId = Number(projectId);
       const shared = await firstValueFrom(
@@ -373,8 +373,10 @@ export class DashboardComponent {
       );
       // Make sure the user can open the project by id (share keys may grant wider access).
       const project = await firstValueFrom(this.projectService.getProjectById(shared.id));
+      // The link opens in the share's default view, as it does for visitors who are not logged in.
+      const viewParams = shareLinkViewParams(shared.share?.default_view as Record<string, unknown> | undefined, params);
       await this.router.navigate(['/dashboard'], {
-        queryParams: { [URL_PARAM.projectId]: project.id, [URL_PARAM.shareKey]: null },
+        queryParams: { ...viewParams, [URL_PARAM.projectId]: project.id, [URL_PARAM.shareKey]: null },
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });
