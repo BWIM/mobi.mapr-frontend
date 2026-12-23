@@ -514,3 +514,14 @@ export function shareDefaultViewQueryParams(
   }
   return out;
 }
+
+/**
+ * View params a share link opens with: the share's `default_view`, unless the link carries view
+ * params of its own (then those win and the default view is not used at all).
+ */
+export function shareLinkViewParams(
+  defaultView: Record<string, unknown> | null | undefined,
+  currentParams: Params
+): Record<string, string> {
+  return hasViewStateParams(currentParams) ? {} : shareDefaultViewQueryParams(defaultView);
+}

@@ -10,6 +10,7 @@ import { InfoOverlayComponent } from '../../shared/info-overlay/info-overlay.com
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { Subject } from 'rxjs';
 import { ProjectSwitcherComponent } from '../../shared/project-switcher/project-switcher.component';
+import { PublicCatalogLinkComponent } from '../../shared/public-catalog-link/public-catalog-link.component';
 import { ProjectInfoComponent } from '../../shared/project-info/project-info.component';
 import { ProfileOption } from '../../interfaces/profile';
 
@@ -17,7 +18,7 @@ import { GEOCODING_MIN_QUERY_LENGTH, GeocodingResult, GeocodingService } from '.
 
 @Component({
   selector: 'app-mobile-filter-panel',
-  imports: [SharedModule, TranslateModule, InfoOverlayComponent, ProjectSwitcherComponent, ProjectInfoComponent],
+  imports: [SharedModule, TranslateModule, InfoOverlayComponent, ProjectSwitcherComponent, ProjectInfoComponent, PublicCatalogLinkComponent],
   templateUrl: './mobile-filter-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './mobile-filter-panel.component.css',

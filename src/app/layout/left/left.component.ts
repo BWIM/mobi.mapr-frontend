@@ -14,13 +14,14 @@ import { ChartComponent } from '../../shared/chart/chart.component';
 import { Subscription } from 'rxjs';
 import { ProfileOption } from '../../interfaces/profile';
 import { ProjectSwitcherComponent } from '../../shared/project-switcher/project-switcher.component';
+import { PublicCatalogLinkComponent } from '../../shared/public-catalog-link/public-catalog-link.component';
 import { ProjectInfoComponent } from '../../shared/project-info/project-info.component';
 import { openShareDialog } from '../../shared/share-dialog/open-share-dialog';
 import { GRADE_LETTERS, GRADE_THRESHOLDS, SUB_GRADES, getGradeLetterColor } from '../../utils/grade.util';
 
 @Component({
   selector: 'app-left',
-  imports: [SharedModule, InfoOverlayComponent, TranslateModule, ChartComponent, ProjectSwitcherComponent, ProjectInfoComponent],
+  imports: [SharedModule, InfoOverlayComponent, TranslateModule, ChartComponent, ProjectSwitcherComponent, ProjectInfoComponent, PublicCatalogLinkComponent],
   templateUrl: './left.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './left.component.css',
