@@ -495,11 +495,12 @@ export class UrlStateService {
       state.layer = layer;
     }
 
-    const quality = fc.selectedQualityBrackets();
+    // What the map shows, so a shared link looks the same for the recipient.
+    const quality = fc.shownQualityBrackets();
     if (!this.isFullSelection(quality, ALL_QUALITY_BRACKETS)) {
       state.qualityBrackets = [...quality];
     }
-    const time = fc.selectedTimeBrackets();
+    const time = fc.shownTimeBrackets();
     if (!this.isFullSelection(time, this.scoreColors.bracketIds())) {
       state.timeBrackets = [...time];
     }

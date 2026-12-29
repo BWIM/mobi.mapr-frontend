@@ -19,6 +19,7 @@ class DashboardStubComponent {}
 describe('UrlStateService', () => {
   const project = signal<{ id: number; share: { project_id: number } } | null>(null);
   const bewertung = signal<'qualitaet' | 'zeit'>('qualitaet');
+  const shownQuality = signal<string[]>([]);
   let applyFilters: jasmine.Spy;
   let router: Router;
 
@@ -32,6 +33,7 @@ describe('UrlStateService', () => {
   beforeEach(async () => {
     project.set({ id: 1, share: { project_id: 1 } });
     bewertung.set('qualitaet');
+    shownQuality.set(['A', 'B', 'C', 'D', 'E', 'F']);
     applyFilters = jasmine
       .createSpy('applyExternalFilterState')
       .and.callFake((state: { bewertung?: 'qualitaet' | 'zeit' }) => state.bewertung && bewertung.set(state.bewertung));
@@ -57,8 +59,9 @@ describe('UrlStateService', () => {
             selectedModes: none,
             selectedAdminLevel: () => null,
             layerMode: () => 'auto',
-            selectedQualityBrackets: none,
-            selectedTimeBrackets: none,
+            selectedQualityBrackets: () => ['B'],
+            shownQualityBrackets: shownQuality,
+            shownTimeBrackets: none,
           },
         },
         { provide: MapService, useValue: { viewport: () => null } },
@@ -98,6 +101,14 @@ describe('UrlStateService', () => {
     await settle();
 
     expect(bewertung()).toBe('zeit');
+  });
+
+  it('writes the legend brackets shown on the map, not the stored selection', async () => {
+    expect(router.parseUrl(router.url).queryParams).toEqual({ share_key: 'abc', lang: 'de', bewertung: 'qualitaet' });
+
+    shownQuality.set(['C']);
+    await settle();
+    expect(Object.values(router.parseUrl(router.url).queryParams)).toContain('C');
   });
 
   it('does not read back its own changes', async () => {

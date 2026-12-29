@@ -11,6 +11,12 @@ export interface GeocodingResult {
   lon: number;
 }
 
+/** Results together with the (trimmed) query they belong to. */
+export interface GeocodingAnswer {
+  query: string;
+  results: GeocodingResult[];
+}
+
 /** The parts of a Photon feature we read (GeoJSON, coordinates are [lon, lat]). */
 interface PhotonFeature {
   geometry?: { type?: string; coordinates?: unknown };
@@ -122,12 +128,12 @@ export class GeocodingService {
   }
 
   /** Search-as-you-type: debounced, skips repeated queries, cancels outdated requests. */
-  searchAsYouType(queries: Observable<string>): Observable<GeocodingResult[]> {
+  searchAsYouType(queries: Observable<string>): Observable<GeocodingAnswer> {
     return queries.pipe(
       map((query) => query.trim()),
       debounceTime(DEBOUNCE_MS),
       distinctUntilChanged(),
-      switchMap((query) => this.search(query))
+      switchMap((query) => this.search(query).pipe(map((results) => ({ query, results }))))
     );
   }
 

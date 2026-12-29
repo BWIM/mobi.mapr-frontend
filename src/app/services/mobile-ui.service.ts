@@ -10,6 +10,9 @@ import { MOBILE_MEDIA_QUERY } from '../utils/breakpoints';
 
 export type MobileSheet = 'none' | 'stats' | 'analyze';
 
+/** Panels opened from the header, the bottom bar and the map buttons. Only one is open at a time. */
+export type MobilePanel = 'settings' | 'project' | 'layer' | 'legend' | 'menu' | 'search';
+
 export type AnalyzeStep = 'main' | 'activities' | 'places';
 
 export type AnalyzeSubSheetPayload =
@@ -37,6 +40,10 @@ export class MobileUiService {
       .pipe(map((result) => result.matches)),
     { initialValue: false },
   );
+
+  private readonly _panel = signal<MobilePanel | null>(null);
+  /** The open panel. Panels and sheets replace each other, they are never open together. */
+  readonly panel = this._panel.asReadonly();
 
   /** Open views, bottom to top. Empty when no sheet is open. */
   private readonly views = signal<readonly SheetView[]>([]);
@@ -77,6 +84,18 @@ export class MobileUiService {
         untracked(() => this.back());
       }
     });
+  }
+
+  openPanel(panel: MobilePanel): void {
+    if (!this.isMobile()) {
+      return;
+    }
+    this.closeAllSheets();
+    this._panel.set(panel);
+  }
+
+  closePanel(): void {
+    this._panel.set(null);
   }
 
   openStats(): void {
@@ -157,6 +176,9 @@ export class MobileUiService {
   }
 
   private setViews(views: readonly SheetView[]): void {
+    if (views.length > 0) {
+      this.closePanel();
+    }
     this.views.set(views);
     if (this.sheet() !== 'analyze') {
       this.analyzeFacade.disconnect();

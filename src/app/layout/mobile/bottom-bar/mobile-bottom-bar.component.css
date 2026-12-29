@@ -1,0 +1,94 @@
+:host {
+  position: absolute;
+  right: 10px;
+  bottom: calc(10px + var(--mobile-bottom-inset));
+  left: 10px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 60px;
+  padding: 0 6px 0 18px;
+  border-radius: 30px;
+  background: var(--background-color);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.35);
+}
+
+/* Wide screens (Tailwind `sm`): only the button, bottom right. */
+@media (min-width: 640px) {
+  :host {
+    left: auto;
+    padding: 0 6px;
+  }
+}
+
+.settings {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  height: 48px;
+  min-width: 92px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--primary-color);
+  color: var(--background-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.settings mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  line-height: 20px;
+}
+
+.modes {
+  display: flex;
+  gap: 4px;
+}
+
+.modes .off {
+  opacity: 0.28;
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.rating mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  line-height: 16px;
+}
+
+.settings--nudge {
+  animation: nudge 1.3s ease-out 1s 2;
+}
+
+@keyframes nudge {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.75);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 12px rgba(255, 255, 255, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings--nudge {
+    animation: none;
+  }
+}

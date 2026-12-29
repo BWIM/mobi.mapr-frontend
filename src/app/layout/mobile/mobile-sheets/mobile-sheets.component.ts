@@ -1,14 +1,13 @@
 import { Component, inject, computed, ChangeDetectionStrategy } from '@angular/core';
-import { MatIcon } from '@angular/material/icon';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MobileUiService } from '../../../services/mobile-ui.service';
 import { StatsComponent } from '../../right/stats/stats.component';
-import { SwipeDownDirective } from '../../../shared/directives/swipe-down.directive';
+import { MobilePanelShellComponent } from '../panels/mobile-panel-shell.component';
 import { MobileAnalyzeComponent } from '../analyze/mobile-analyze/mobile-analyze.component';
 
 @Component({
   selector: 'app-mobile-sheets',
-  imports: [MatIcon, TranslateModule, StatsComponent, MobileAnalyzeComponent, SwipeDownDirective],
+  imports: [TranslateModule, StatsComponent, MobileAnalyzeComponent, MobilePanelShellComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './mobile-sheets.component.html',
 })

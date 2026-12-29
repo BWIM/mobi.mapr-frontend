@@ -3,6 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SharedModule } from '../../../shared/shared.module';
 import { FilterConfigService, QualityBracket, TimeBracket } from '../../../services/filter-config.service';
+import { MobileUiService } from '../../../services/mobile-ui.service';
 import { ScoreColorsService } from '../../../services/score-colors.service';
 import { openLegendInfoDialog } from '../../../shared/info-overlay/open-info-dialog';
 import {
@@ -17,6 +18,7 @@ import { gradeStepLabel } from '../../../utils/grade-step-label.util';
 /**
  * Map legend overlay (quality letters, travel-time steps or the difference scale).
  * Clicking a step toggles that bracket as a map filter; clicking the legend opens the explanation.
+ * Mobile shows only the difference scale here, without filtering (see MobileLegendComponent).
  */
 @Component({
   selector: 'app-map-legend',
@@ -30,6 +32,7 @@ export class MapLegendComponent {
   private scoreColorsService = inject(ScoreColorsService);
   private translate = inject(TranslateService);
   private dialog = inject(MatDialog);
+  private mobileUi = inject(MobileUiService);
 
   readonly isDifferenceView = this.filterConfigService.isDifferenceView;
   readonly qualityColors: Array<{ letter: QualityBracket; color: string }> = getGradePalette(MAP_GRADE_ALPHA);
@@ -76,6 +79,9 @@ export class MapLegendComponent {
   }
 
   toggleDifferenceBracket(event: MouseEvent, bracketId: string): void {
+    if (this.mobileUi.isMobile()) {
+      return;
+    }
     event.stopPropagation();
     if (this.isQualityMode) {
       this.filterConfigService.toggleQualityBracket(bracketId as QualityBracket);

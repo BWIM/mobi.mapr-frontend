@@ -1,4 +1,6 @@
 import { Injectable, inject, signal, computed, effect, untracked } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ProfileService } from './profile.service';
 import { ProjectsService } from './project.service';
 import { SettingsService } from './settings.service';
@@ -17,8 +19,9 @@ import { Persona } from '../interfaces/persona';
 import { RegioStar } from '../interfaces/regiostar';
 import { Category } from '../interfaces/category';
 import { State } from '../interfaces/features';
-import { forkJoin } from 'rxjs';
+import { forkJoin, map } from 'rxjs';
 import { ScoreColorsService } from './score-colors.service';
+import { MOBILE_MEDIA_QUERY } from '../utils/breakpoints';
 
 export type QualityBracket = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
 export type TimeBracket = string;
@@ -148,6 +151,11 @@ export class FilterConfigService {
   private categoryService = inject(CategoryService);
   private scoreColorsService = inject(ScoreColorsService);
 
+  private readonly isMobile = toSignal(
+    inject(BreakpointObserver).observe(MOBILE_MEDIA_QUERY).pipe(map((result) => result.matches)),
+    { initialValue: false }
+  );
+
   // Internal state signals
   private _selectedModes = signal<number[]>([]);
   private _selectedBewertung = signal<'qualitaet' | 'zeit'>('qualitaet');
@@ -212,6 +220,16 @@ export class FilterConfigService {
   readonly allProfiles = this._allProfiles.asReadonly();
   readonly allCategories = this._allCategories.asReadonly();
   readonly statsLevel = this._statsLevel.asReadonly();
+  /**
+   * Brackets shown on the map. The mobile legend cannot hide any, so there the map always shows all
+   * of them, also when a link or an earlier desktop visit hid some.
+   */
+  readonly shownQualityBrackets = computed(() =>
+    this.isMobile() ? ALL_QUALITY_BRACKETS : this._selectedQualityBrackets()
+  );
+  readonly shownTimeBrackets = computed(() =>
+    this.isMobile() ? this.scoreColorsService.bracketIds() : this._selectedTimeBrackets()
+  );
   /** True once profiles and filter catalogs are loaded for the current project. */
   readonly isProjectFilterStateReady = computed(() => {
     const project = this.projectService.project();
@@ -237,8 +255,8 @@ export class FilterConfigService {
     const projectModes = [...this.getProfileIdsInProject()];
     return (
       !isFullSelection(this._selectedModes(), projectModes) ||
-      !isFullSelection(this._selectedQualityBrackets(), ALL_QUALITY_BRACKETS) ||
-      !isFullSelection(this._selectedTimeBrackets(), this.scoreColorsService.bracketIds()) ||
+      !isFullSelection(this.shownQualityBrackets(), ALL_QUALITY_BRACKETS) ||
+      !isFullSelection(this.shownTimeBrackets(), this.scoreColorsService.bracketIds()) ||
       !isFullSelection(this._selectedRegioStars(), this._allRegioStars().map(r => r.id), true) ||
       !isFullSelection(this._selectedStates(), this._allStates().map(s => s.id), true)
     );
@@ -395,8 +413,8 @@ export class FilterConfigService {
         this._allRegioStars().map(r => r.id)
       ),
       admin_level: selectedAdminLevel,
-      selected_quality_brackets: [...this._selectedQualityBrackets()],
-      selected_time_brackets: [...this._selectedTimeBrackets()]
+      selected_quality_brackets: [...this.shownQualityBrackets()],
+      selected_time_brackets: [...this.shownTimeBrackets()]
     };
   }
 
@@ -1174,11 +1192,11 @@ export class FilterConfigService {
   }
 
   isQualityBracketSelected(bracket: QualityBracket): boolean {
-    return this._selectedQualityBrackets().includes(bracket);
+    return this.shownQualityBrackets().includes(bracket);
   }
 
   isTimeBracketSelected(bracket: TimeBracket): boolean {
-    return this._selectedTimeBrackets().includes(bracket);
+    return this.shownTimeBrackets().includes(bracket);
   }
 
   setAdminLevel(adminLevel: 'state' | 'county' | 'municipality' | 'hexagon' | null): void {

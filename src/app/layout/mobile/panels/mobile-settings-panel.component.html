@@ -1,0 +1,68 @@
+<div class="flex flex-col gap-4 px-4 pb-2.5">
+  <!-- While comparing, this section is also the "modes per map" target of the tour. -->
+  <section [attr.data-tour]="isCompareMode() ? 'transport-modes map-compare-modes' : 'transport-modes'">
+    <h3 class="heading">{{ 'mobile.settings.modes' | translate }}</h3>
+    @if (isCompareMode()) {
+      <h4 class="side-heading">{{ 'left.mapCompare.leftMap' | translate }}</h4>
+    }
+    <ng-container [ngTemplateOutlet]="modes" [ngTemplateOutletContext]="{ side: 'left' }" />
+    @if (isCompareMode()) {
+      <h4 class="side-heading mt-3">{{ 'left.mapCompare.rightMap' | translate }}</h4>
+      <ng-container [ngTemplateOutlet]="modes" [ngTemplateOutletContext]="{ side: 'right' }" />
+    }
+  </section>
+
+  <section>
+    <h3 class="heading">{{ 'mobile.settings.rating' | translate }}</h3>
+    <div class="flex gap-2">
+      @for (option of ratings; track option.value) {
+        <button
+          type="button"
+          class="choice rating"
+          [class.choice--selected]="rating() === option.value"
+          [attr.aria-pressed]="rating() === option.value"
+          (click)="selectRating(option.value)">
+          <strong>{{ option.titleKey | translate }}</strong>
+          <span>{{ option.textKey | translate }}</span>
+        </button>
+      }
+    </div>
+  </section>
+</div>
+
+@if (isCompareMode() && canUseDifference()) {
+  <button type="button" class="panel-row" role="switch" [attr.aria-checked]="isDifferenceView()" (click)="toggleDifference()">
+    <mat-icon aria-hidden="true">difference</mat-icon>
+    <span>{{ 'left.mapCompare.differenceView' | translate }}</span>
+    <mat-icon aria-hidden="true">{{ isDifferenceView() ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+  </button>
+}
+@if (canUseCompare()) {
+  <button type="button" class="panel-row" data-tour="map-compare-toggle" (click)="toggleCompare()">
+    <mat-icon aria-hidden="true">compare</mat-icon>
+    <span>{{ (isCompareMode() ? 'left.mapCompare.exit' : 'left.mapCompare.start') | translate }}</span>
+  </button>
+}
+<button type="button" class="panel-row" [disabled]="!isModified()" (click)="reset()">
+  <mat-icon aria-hidden="true">restart_alt</mat-icon>
+  <span>{{ 'mobile.settings.reset' | translate }}</span>
+</button>
+<div class="h-2"></div>
+
+<ng-template #modes let-side="side">
+  <div class="modes">
+    @for (option of modeOptions(); track option.id) {
+      <button
+        type="button"
+        class="choice mode"
+        [class.choice--selected]="isSelected(option.id, side)"
+        [disabled]="isLocked(option.id)"
+        [attr.aria-pressed]="isSelected(option.id, side)"
+        [attr.aria-label]="option.display_name"
+        (click)="toggleMode(option.id, side)">
+        <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
+        <span>{{ option.shortName }}</span>
+      </button>
+    }
+  </div>
+</ng-template>

@@ -299,10 +299,6 @@
       "county": "Landkreis",
       "municipality": "Gemeinde",
       "hexagon": "Hexagon",
-      "stateShort": "Land",
-      "countyShort": "Kreis",
-      "municipalityShort": "Gemeinde",
-      "hexagonShort": "Hexagon",
       "resetToAuto": "Zurück auf Auto",
       "layerNoLongerAvailable": "Ebene nicht mehr verfügbar",
       "disabledZoom": "Weiter in die Karte hineinzoomen (Zoomstufe {{zoom}} oder höher), um diese Ebene auszuwählen",
@@ -375,7 +371,7 @@
         "conclusion": "Die Mobilitätszeit bildet also ab, welches Verkehrsmittel unter realistischen Bedingungen tatsächlich gewählt wird.",
         "scale": "Skala",
         "scaleDescription": "Die Skala ist dabei linear aufgebaut und wird in Minuten angegeben.",
-        "howToRead": "Die Farben auf der Karte zeigen die Mobilitätszeit von dunkelblau (kurze Zeiten, 0-15 Minuten) bis hellblau (lange Zeiten, über 60 Minuten). Je dunkler die Farbe, desto kürzer die Mobilitätszeit.",
+        "howToRead": "Die Farbskala zeigt links die kürzesten und rechts die längsten Zeiten.",
         "min0": "0 min",
         "min60Plus": "60+ min",
         "brackets": {
@@ -919,9 +915,6 @@
     "statsButton": {
       "label": "Rankings öffnen (Die Besten)"
     },
-    "groupOverviewButton": {
-      "label": "Projektgruppen-Übersicht öffnen"
-    },
     "analyzeSheet": {
       "title": "Analyse"
     },
@@ -940,18 +933,47 @@
       "backToAnalysis": "Zurück zur Analyse",
       "backToActivities": "Zurück zu allen Aktivitäten",
       "openPlacesMap": "Orte auf der Karte anzeigen"
-    }
-  },
-  "mobileFilter": {
-    "licenseInfo": "Lizenzinfos",
-    "openFiltersLabel": "Filter & Suche öffnen",
-    "collapseLabel": "Filter schließen",
-    "collapsedHint": "Tippen oder nach oben wischen, um zu suchen oder die Karte anzupassen",
-    "readOnlyHint": "Filter können nur auf dem Desktop geändert werden.",
-    "allActivitiesSelected": "Alle Aktivitäten",
-    "search": {
-      "expand": "Filter öffnen",
-      "collapse": "Filter schließen"
+    },
+    "header": {
+      "search": "Ort suchen",
+      "menu": "Mehr",
+      "closeSearch": "Suche schließen",
+      "noResults": "Keine Orte gefunden"
+    },
+    "settings": {
+      "title": "Karte einstellen",
+      "modes": "Welche Verkehrsmittel sind verfügbar?",
+      "rating": "Was zeigt die Karte?",
+      "quality": "Qualität",
+      "time": "Zeit",
+      "qualityText": "Note im Vergleich zu ähnlichen Regionen",
+      "timeText": "Minuten bis zu den Zielen im Alltag",
+      "compare": "Vergleich",
+      "reset": "Zurücksetzen"
+    },
+    "project": {
+      "title": "Projekt wechseln",
+      "titleSingle": "Projekt",
+      "hint": "Jedes Projekt zeigt Mobilität für andere Menschen oder Orte.",
+      "overview": "Übersicht dieser Gruppe",
+      "publicProjects": "Alle öffentlichen Projekte"
+    },
+    "layer": {
+      "title": "Kartenebene",
+      "auto": "Automatisch nach Zoom",
+      "current": "Aktuell: {{level}}"
+    },
+    "legend": {
+      "open": "Legende erklären",
+      "title": "Legende",
+      "min": "min",
+      "range": "{{from}}–{{to}} Minuten",
+      "rangeOpen": "ab {{from}} Minuten"
+    },
+    "menu": {
+      "title": "Mehr",
+      "ratingInfo": "Verkehrsmittel und Bewertung erklärt",
+      "licenseInfo": "Lizenzinfos"
     }
   },
   "right": {
@@ -1005,7 +1027,7 @@
     "empty": "Keine Projekte in dieser Gruppe.",
     "back": "Zurück zur Karte",
     "switchHint": "Tipp: Wechsle jederzeit zwischen Projekten über den Projektnamen oder öffne diese Übersicht über das Gruppensymbol in der linken Leiste.",
-    "switchHintMobile": "Tipp: Tippe auf das Projekt-Feld unten, um zwischen Projekten zu wechseln, oder öffne die Gruppenübersicht über das Hive-Symbol auf der Karte."
+    "switchHintMobile": "Tipp: Tippe auf der Karte auf den Projektnamen, um zwischen Projekten zu wechseln oder diese Übersicht wieder zu öffnen."
   },
   "publicCatalogLink": {
     "label": "Weitere öffentliche Projekte"
@@ -1045,7 +1067,8 @@
       },
       "map": {
         "title": "Karte & Farben",
-        "text": "Jede Fläche ist nach ihrer Mobilitätsbewertung eingefärbt: von A (beste Qualität) bis F (schlechteste) oder als gewichtete Mobilitätszeit in Minuten. Klicke auf die Farben in der Legende, um die Karte zu filtern. Je weiter du hineinzoomst, desto feiner wird die Karte."
+        "text": "Jede Fläche ist nach ihrer Mobilitätsbewertung eingefärbt: von A (beste Qualität) bis F (schlechteste) oder als gewichtete Mobilitätszeit in Minuten. Klicke auf die Farben in der Legende, um die Karte zu filtern. Je weiter du hineinzoomst, desto feiner wird die Karte.",
+        "textMobile": "Jede Fläche ist nach ihrer Mobilitätsbewertung eingefärbt: von A (beste Qualität) bis F (schlechteste) oder als gewichtete Mobilitätszeit in Minuten. Tippe auf die Legende, um mehr zu erfahren. Je weiter du hineinzoomst, desto feiner wird die Karte."
       },
       "modes": {
         "title": "Verkehrsmittel",
@@ -1063,7 +1086,7 @@
       "analyze": {
         "title": "Einen Ort analysieren",
         "text": "Zoome in die Karte hinein, bis die Gemeinden oder die kleinen Hexagone erscheinen. Klicke dann auf eine davon, um zu sehen, wie ihre Bewertung zustande kommt.",
-        "textMobile": "Zoome mit zwei Fingern oder „+“ hinein, bis oben „Gemeinde“ oder „Hexagon“ markiert ist. Tippe dann auf eine Fläche, um zu sehen, wie ihre Bewertung zustande kommt.",
+        "textMobile": "Zoome mit zwei Fingern hinein, bis die Gemeinden oder die kleinen Hexagone erscheinen. Tippe dann auf eine Fläche, um zu sehen, wie ihre Bewertung zustande kommt.",
         "zoomHint": "Das ist ein Landkreis oder Bundesland. Bitte zoome weiter hinein und wähle eine Gemeinde oder ein Hexagon. Landkreise und Bundesländer haben weniger Informationen."
       },
       "analyzeResult": {
@@ -1096,7 +1119,8 @@
       },
       "done": {
         "title": "Los geht's!",
-        "text": "Erkunde die Karte jetzt selbst. Über diesen Button kannst du die Tour jederzeit erneut starten."
+        "text": "Erkunde die Karte jetzt selbst. Über diesen Button kannst du die Tour jederzeit erneut starten.",
+        "textMobile": "Erkunde die Karte jetzt selbst. In diesem Menü kannst du die Tour jederzeit erneut starten."
       }
     }
   },

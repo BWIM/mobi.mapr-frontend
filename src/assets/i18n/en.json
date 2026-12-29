@@ -299,10 +299,6 @@
       "county": "County",
       "municipality": "Municipality",
       "hexagon": "Hexagon",
-      "stateShort": "State",
-      "countyShort": "County",
-      "municipalityShort": "Munic.",
-      "hexagonShort": "Hexagon",
       "resetToAuto": "Reset to auto",
       "layerNoLongerAvailable": "Layer no longer available",
       "disabledZoom": "Zoom in to level {{zoom}} or higher to select this layer",
@@ -375,7 +371,7 @@
         "conclusion": "Mobility time thus reflects which means of transport is actually chosen under realistic conditions.",
         "scale": "Scale",
         "scaleDescription": "The scale is structured linearly and is given in minutes.",
-        "howToRead": "The colors on the map show mobility time from dark blue (short times, 0-15 minutes) to light blue (long times, over 60 minutes). The darker the color, the shorter the mobility time.",
+        "howToRead": "The color scale shows the shortest times on the left and the longest on the right.",
         "min0": "0 min",
         "min60Plus": "60+ min",
         "brackets": {
@@ -919,9 +915,6 @@
     "statsButton": {
       "label": "Open rankings (The Best)"
     },
-    "groupOverviewButton": {
-      "label": "Open group projects overview"
-    },
     "analyzeSheet": {
       "title": "Analysis"
     },
@@ -940,18 +933,47 @@
       "backToAnalysis": "Back to analysis",
       "backToActivities": "Back to all activities",
       "openPlacesMap": "View places on map"
-    }
-  },
-  "mobileFilter": {
-    "licenseInfo": "License Info",
-    "openFiltersLabel": "Open filters & search",
-    "collapseLabel": "Close filters",
-    "collapsedHint": "Tap or swipe up to search or change transport modes",
-    "readOnlyHint": "Filters can only be changed on desktop.",
-    "allActivitiesSelected": "All activities",
-    "search": {
-      "expand": "Open filters",
-      "collapse": "Close filters"
+    },
+    "header": {
+      "search": "Search for a place",
+      "menu": "More",
+      "closeSearch": "Close search",
+      "noResults": "No places found"
+    },
+    "settings": {
+      "title": "Map settings",
+      "modes": "Which means of transport are available?",
+      "rating": "What does the map show?",
+      "quality": "Quality",
+      "time": "Time",
+      "qualityText": "Grade compared with similar regions",
+      "timeText": "Minutes to everyday destinations",
+      "compare": "Comparison",
+      "reset": "Reset"
+    },
+    "project": {
+      "title": "Switch project",
+      "titleSingle": "Project",
+      "hint": "Each project shows mobility for other people or places.",
+      "overview": "Overview of this group",
+      "publicProjects": "All public projects"
+    },
+    "layer": {
+      "title": "Map level",
+      "auto": "Automatic by zoom",
+      "current": "Currently: {{level}}"
+    },
+    "legend": {
+      "open": "Explain the legend",
+      "title": "Legend",
+      "min": "min",
+      "range": "{{from}}–{{to}} minutes",
+      "rangeOpen": "{{from}} minutes or more"
+    },
+    "menu": {
+      "title": "More",
+      "ratingInfo": "Transport modes and rating explained",
+      "licenseInfo": "License info"
     }
   },
   "right": {
@@ -1005,7 +1027,7 @@
     "empty": "No projects in this group.",
     "back": "Back to map",
     "switchHint": "Tip: Switch between projects anytime by clicking the project name, or open this overview via the group icon in the left rail.",
-    "switchHintMobile": "Tip: Tap the project field at the bottom to switch projects, or open the group overview via the hive icon on the map."
+    "switchHintMobile": "Tip: On the map, tap the project name to switch projects or to open this overview again."
   },
   "publicCatalogLink": {
     "label": "More public projects"
@@ -1045,7 +1067,8 @@
       },
       "map": {
         "title": "Map & colors",
-        "text": "Each area is colored by its mobility rating: from A (best quality) to F (poorest), or as weighted mobility time in minutes. Click the colors in the legend to filter the map. The further you zoom in, the more detailed the map becomes."
+        "text": "Each area is colored by its mobility rating: from A (best quality) to F (poorest), or as weighted mobility time in minutes. Click the colors in the legend to filter the map. The further you zoom in, the more detailed the map becomes.",
+        "textMobile": "Each area is colored by its mobility rating: from A (best quality) to F (poorest), or as weighted mobility time in minutes. Tap the legend to learn more. The further you zoom in, the more detailed the map becomes."
       },
       "modes": {
         "title": "Transport modes",
@@ -1063,7 +1086,7 @@
       "analyze": {
         "title": "Analyze a place",
         "text": "Zoom into the map until the municipalities or the small hexagons appear. Then click on one of them to see how its rating comes about.",
-        "textMobile": "Zoom in with two fingers or “+” until “Municipality” or “Hexagon” is highlighted at the top. Then tap an area to see how its rating comes about.",
+        "textMobile": "Zoom in with two fingers until the municipalities or the small hexagons appear. Then tap an area to see how its rating comes about.",
         "zoomHint": "That's a county or state. Please zoom in further and choose a municipality or a hexagon. Counties and states have less information."
       },
       "analyzeResult": {
@@ -1096,7 +1119,8 @@
       },
       "done": {
         "title": "You're ready to go!",
-        "text": "Explore the map on your own. You can restart this tour at any time using this button."
+        "text": "Explore the map on your own. You can restart this tour at any time using this button.",
+        "textMobile": "Explore the map on your own. You can restart this tour at any time from this menu."
       }
     }
   },

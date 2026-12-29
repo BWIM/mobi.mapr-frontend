@@ -7,6 +7,7 @@
  */
 import { TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
 import { signal } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { testProviders } from '../testing/test-providers';
@@ -92,12 +93,13 @@ interface Harness {
   openProject(p: Project): void;
 }
 
-function setup(): Harness {
+function setup({ mobile = false } = {}): Harness {
   const mapService = new FakeMapService();
   TestBed.configureTestingModule({
     providers: [
       testProviders(),
       { provide: MapService, useValue: mapService },
+      { provide: BreakpointObserver, useValue: { observe: () => of({ matches: mobile, breakpoints: {} }) } },
       { provide: MatDialog, useValue: { open: jasmine.createSpy('open') } },
       { provide: ProfileService, useValue: { getProfiles: () => page(PROFILES) } },
       { provide: RegioStarService, useValue: { getRegioStars: () => page(REGIOSTARS) } },
@@ -125,6 +127,38 @@ function setup(): Harness {
 describe('FilterConfigService (characterization)', () => {
   beforeEach(() => localStorage.removeItem('user_settings'));
   afterEach(() => localStorage.removeItem('user_settings'));
+
+  describe('legend brackets on mobile', () => {
+    const storeHiddenBrackets = () =>
+      localStorage.setItem('user_settings', JSON.stringify({
+        selectionsProjectId: 1,
+        verkehrsmittel: [WALK],
+        legendBrackets: { quality: ['B'], time: ['600'] },
+        filters: { regiostars: [], states: [] },
+      }));
+
+    it('shows all brackets on the map, since the mobile legend cannot bring hidden ones back', () => {
+      storeHiddenBrackets();
+      const h = setup({ mobile: true });
+      h.openProject(project(1, [WALK]));
+
+      const filters = h.service.contentLayerFilters();
+      expect(filters?.selected_quality_brackets).toEqual(['A', 'B', 'C', 'D', 'E', 'F']);
+      expect(filters?.selected_time_brackets).toEqual(['0', '600', '1200']);
+      expect(h.service.hasProjectSelectionChanges()).toBeFalse();
+      // The stored selection itself is kept for the desktop.
+      expect(h.service.selectedQualityBrackets()).toEqual(['B']);
+    });
+
+    it('keeps hidden brackets hidden on desktop', () => {
+      storeHiddenBrackets();
+      const h = setup();
+      h.openProject(project(1, [WALK]));
+
+      expect(h.service.contentLayerFilters()?.selected_quality_brackets).toEqual(['B']);
+      expect(h.service.hasProjectSelectionChanges()).toBeTrue();
+    });
+  });
 
   describe('project load and switch', () => {
     it('preselects all project modes and all catalog filters on first load', () => {

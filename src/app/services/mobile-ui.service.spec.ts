@@ -66,4 +66,26 @@ describe('MobileUiService', () => {
     service.closeAllSheets();
     expect(service.depth()).toBe(0);
   });
+
+  it('shows either a panel or a sheet, never both', () => {
+    service.openStats();
+    service.openPanel('settings');
+    expect(service.isSheetOpen()).toBeFalse();
+    expect(service.panel()).toBe('settings');
+
+    service.openPanel('legend');
+    expect(service.panel()).toBe('legend');
+
+    service.openAnalyze();
+    expect(service.panel()).toBeNull();
+    expect(service.isAnalyzeOpen()).toBeTrue();
+  });
+
+  it('keeps the open panel when no sheet has to be closed', () => {
+    service.openPanel('menu');
+    service.closeAllSheets();
+    expect(service.panel()).toBe('menu');
+    service.closePanel();
+    expect(service.panel()).toBeNull();
+  });
 });

@@ -125,8 +125,8 @@ describe('GeocodingService', () => {
 
   it('debounces search-as-you-type and searches a retyped query again', fakeAsync(() => {
     const queries = new Subject<string>();
-    const emitted: GeocodingResult[][] = [];
-    service.searchAsYouType(queries).subscribe((results) => emitted.push(results));
+    const emitted: string[] = [];
+    service.searchAsYouType(queries).subscribe(({ query }) => emitted.push(query));
 
     queries.next('Ber');
     queries.next('Berl');
@@ -138,6 +138,6 @@ describe('GeocodingService', () => {
     queries.next('Berl'); // retyped: emitted again (served from the cache)
     tick(300);
     http.expectNone((r) => r.url === PHOTON_URL);
-    expect(emitted.length).toBe(3);
+    expect(emitted).toEqual(['Berl', 'Be', 'Berl']);
   }));
 });

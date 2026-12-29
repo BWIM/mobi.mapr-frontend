@@ -30,6 +30,8 @@
     --secondary-color: #482683;
     --background-color: #2C104C;
     --light-primary-color: #ffffff80;
+    /* Space at the bottom that the browser or the device covers (set by VisualViewportService). */
+    --mobile-bottom-inset: max(env(safe-area-inset-bottom, 0px), var(--browser-ui-bottom, 0px));
 }
 
 body {
@@ -281,16 +283,6 @@ button[matRaisedButton]:hover,
         touch-action: pan-x;
     }
 }
-/* Project switcher menu must render above the mobile filter panel (z-index 1002) and sheets (1060). */
-.cdk-overlay-container:has(.project-switcher-menu-panel) {
-    z-index: 1100 !important;
-}
-
-.cdk-overlay-pane:has(.project-switcher-menu-panel) {
-    z-index: 1100 !important;
-}
-
-
 /* Small check badge so selected transport modes are clearly "on" */
 .mode-selected-check {
   position: absolute;

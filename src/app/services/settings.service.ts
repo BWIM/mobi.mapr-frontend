@@ -18,6 +18,8 @@ export interface UserSettings {
   selectionsProjectId?: number | null;
   /** Highest tutorial version the user finished or skipped. */
   tutorialVersionSeen?: number;
+  /** The mobile map settings were opened once, so their button no longer asks for attention. */
+  mobileSettingsOpened?: boolean;
   filters: {
     activities: number[];
     personas: number | number[] | null; // Support both old array format and new single value format
