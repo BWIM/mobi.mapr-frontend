@@ -36,8 +36,8 @@ export interface TutorialLayout {
   rightPanel?: boolean;
   /** Close open Material dialogs (desktop activity / places overlays). */
   closeDialogs?: boolean;
-  /** Mobile: expand (true) or collapse (false) the bottom filter panel. */
-  mobileFilter?: boolean;
+  /** Mobile: open the map settings (true) or close any panel (false). */
+  mobileSettings?: boolean;
   /** Mobile: close any open bottom sheet. */
   closeMobileSheet?: boolean;
   /** Mobile: inside the analyze sheet, go back from activities/places to the main view. */
@@ -68,7 +68,7 @@ export interface TutorialStep {
   showIf?: () => boolean;
   /**
    * Mobile only: where the card goes. Default is the half of the screen the target is not in.
-   * 'bottom' with `compact` keeps the top of the map (zoom buttons, level switcher) usable.
+   * 'bottom' with `compact` keeps the top of the map usable.
    */
   mobilePlacement?: 'top' | 'bottom';
   /** Mobile only: smaller card, for steps where the user needs as much of the screen as possible. */
@@ -95,14 +95,14 @@ export class TutorialService {
       id: 'map',
       key: 'tutorial.steps.map',
       target: 'legend',
-      layout: { mobileFilter: false, closeMobileSheet: true, closeDialogs: true },
+      layout: { mobileSettings: false, closeMobileSheet: true, closeDialogs: true },
     },
     {
       id: 'modes',
       key: 'tutorial.steps.modes',
       target: 'transport-modes',
       interactive: true,
-      layout: { leftPanel: true, mobileFilter: true },
+      layout: { leftPanel: true, mobileSettings: true },
     },
     {
       id: 'map-compare',
@@ -110,7 +110,7 @@ export class TutorialService {
       target: 'map-compare-toggle',
       interactive: true,
       awaitsAction: 'enable-map-compare',
-      layout: { leftPanel: true, mobileFilter: true },
+      layout: { leftPanel: true, mobileSettings: true },
       // Already in compare mode: go straight to picking the modes per map.
       showIf: () => this.filterConfig.canUseMapCompare() && !this.filterConfig.isMapCompareMode(),
     },
@@ -119,7 +119,7 @@ export class TutorialService {
       key: 'tutorial.steps.mapCompareModes',
       target: 'map-compare-modes',
       interactive: true,
-      layout: { leftPanel: true, mobileFilter: true },
+      layout: { leftPanel: true, mobileSettings: true },
       showIf: () => this.filterConfig.canUseMapCompare() && this.filterConfig.isMapCompareMode(),
     },
     {
@@ -130,7 +130,7 @@ export class TutorialService {
       awaitsAction: 'pick-place',
       mobilePlacement: 'bottom',
       compactOnMobile: true,
-      layout: { rightPanel: true, mobileFilter: false, closeMobileSheet: true, closeDialogs: true },
+      layout: { rightPanel: true, mobileSettings: false, closeMobileSheet: true, closeDialogs: true },
       showIf: () => this.shareAccess.canAnalyze(),
     },
     {
@@ -139,7 +139,7 @@ export class TutorialService {
       target: 'analyze',
       mobilePlacement: 'bottom',
       compactOnMobile: true,
-      layout: { rightPanel: true, mobileFilter: false, closeDialogs: true, mobileAnalyzeMain: true },
+      layout: { rightPanel: true, mobileSettings: false, closeDialogs: true, mobileAnalyzeMain: true },
       showIf: () => this.shareAccess.canAnalyze() && this.featureSelection.getCurrentMapLibreFeature() !== null,
     },
     {
@@ -149,7 +149,7 @@ export class TutorialService {
       interactive: true,
       awaitsAction: 'open-activities',
       compactOnMobile: true,
-      layout: { rightPanel: true, mobileFilter: false, closeDialogs: true, mobileAnalyzeMain: true },
+      layout: { rightPanel: true, mobileSettings: false, closeDialogs: true, mobileAnalyzeMain: true },
       showIf: () => this.hasDetailFeature() && !this.hasSingleActivity(),
     },
     {
@@ -171,7 +171,7 @@ export class TutorialService {
       interactive: true,
       awaitsAction: 'open-places',
       compactOnMobile: true,
-      layout: { rightPanel: true, mobileFilter: false, closeDialogs: true, mobileAnalyzeMain: true },
+      layout: { rightPanel: true, mobileSettings: false, closeDialogs: true, mobileAnalyzeMain: true },
       result: { key: 'tutorial.steps.places', target: 'places-map' },
       showIf: () => this.hasSingleActivity() && this.hasDetailFeature(),
     },
@@ -179,7 +179,7 @@ export class TutorialService {
       id: 'stats',
       key: 'tutorial.steps.stats',
       target: 'stats',
-      layout: { rightPanel: true, mobileFilter: false, closeMobileSheet: true, closeDialogs: true },
+      layout: { rightPanel: true, mobileSettings: false, closeMobileSheet: true, closeDialogs: true },
       backTo: 'all-activities',
       showIf: () => this.shareAccess.canUseStats(),
     },
@@ -187,7 +187,7 @@ export class TutorialService {
       id: 'done',
       key: 'tutorial.steps.done',
       target: 'tutorial-replay',
-      layout: { mobileFilter: false, closeMobileSheet: true, closeDialogs: true },
+      layout: { mobileSettings: false, closeMobileSheet: true, closeDialogs: true },
     },
   ];
 
@@ -338,7 +338,7 @@ export class TutorialService {
       // so the map stays free for zooming.
       setTimeout(() => {
         if (this.currentStep()?.awaitsAction === 'pick-place' && this.mobileUi.isSheetOpen()) {
-          this.mobileUi.closeSheet();
+          this.mobileUi.closeAllSheets();
         }
       });
       return;

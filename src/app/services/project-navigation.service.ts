@@ -10,6 +10,9 @@ import { Project } from '../interfaces/project';
 import { ProjectGroup, ProjectGroupMember } from '../interfaces/project-group';
 import { PROJECT_SCOPED_PARAMS, URL_PARAM } from '../url-state/url-params';
 
+/** Marks the history entry of an overview that was opened from the dashboard. */
+const OVERVIEW_STATE = 'overviewFromDashboard';
+
 /** One group of the current project with its members, in the group's order. */
 export interface ProjectGroupSection {
   id: number;
@@ -74,7 +77,7 @@ export class ProjectNavigationService {
     const current = this.projectsService.project();
     if (current?.id === targetId) {
       if (options?.closeOverview) {
-        this.updateUrl(targetId, true);
+        this.closeGroupOverview();
       }
       return of(current);
     }
@@ -125,13 +128,20 @@ export class ProjectNavigationService {
     this.router.navigate(['/dashboard'], {
       queryParams: { overview: 'true' },
       queryParamsHandling: 'merge',
+      state: { [OVERVIEW_STATE]: true },
     });
   }
 
+  /** Returns to the map without leaving an entry of the overview in the browser history. */
   closeGroupOverview(): void {
+    if (history.state?.[OVERVIEW_STATE]) {
+      history.back();
+      return;
+    }
     this.router.navigate(['/dashboard'], {
       queryParams: { overview: null },
       queryParamsHandling: 'merge',
+      replaceUrl: true,
     });
   }
 
@@ -190,6 +200,8 @@ export class ProjectNavigationService {
     this.router.navigate(['/dashboard'], {
       queryParams,
       queryParamsHandling: 'merge',
+      // The overview is only a step on the way: "back" leads to the previous project.
+      replaceUrl: closeOverview,
     });
   }
 }

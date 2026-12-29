@@ -1,0 +1,49 @@
+/* One full-width row of a mobile panel (link or button), shared by the panel components. */
+.panel-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.375rem 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--primary-color);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.panel-row > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.panel-row > mat-icon {
+  flex: none;
+}
+
+.panel-row--active {
+  background-color: var(--secondary-color);
+}
+
+.panel-row:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.panel-row small {
+  display: block;
+  font-size: 0.8125rem;
+  opacity: 0.8;
+}
+
+.panel-divider {
+  height: 1px;
+  margin: 0.25rem 1rem;
+  background: rgba(255, 255, 255, 0.18);
+}

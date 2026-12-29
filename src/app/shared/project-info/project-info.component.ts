@@ -3,7 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { SharedModule } from '../shared.module';
 import { TranslateModule } from '@ngx-translate/core';
 import { ProjectsService } from '../../services/project.service';
-import type { ProjectDataInfoDialogData } from './project-data-info-dialog.component';
+import { openProjectDataInfoDialog } from './open-project-data-info-dialog';
 
 @Component({
   selector: 'app-project-info',
@@ -17,13 +17,8 @@ export class ProjectInfoComponent {
   private project = this.projectsService.project;
 
   readonly blogUrl = computed(() => this.project()?.blog_url?.trim() || null);
-  readonly licenseInfo = computed(() => this.project()?.license_info?.trim() || null);
 
-  async openDataInfo(): Promise<void> {
-    const { ProjectDataInfoDialogComponent } = await import('./project-data-info-dialog.component');
-    this.dialog.open<InstanceType<typeof ProjectDataInfoDialogComponent>, ProjectDataInfoDialogData>(
-      ProjectDataInfoDialogComponent,
-      { data: { licenseInfo: this.licenseInfo() } }
-    );
+  openDataInfo(): void {
+    void openProjectDataInfoDialog(this.dialog, this.project()?.license_info);
   }
 }

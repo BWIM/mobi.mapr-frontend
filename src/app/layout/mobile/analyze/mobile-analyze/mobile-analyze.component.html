@@ -164,7 +164,7 @@
         class="flex items-center gap-1 text-sm text-[var(--primary-color)] mb-3 pt-1 self-start shrink-0"
         (click)="back()">
         <mat-icon class="text-lg">arrow_back</mat-icon>
-        {{ 'mobile.analyze.backToAnalysis' | translate }}
+        {{ (mobileUi.isPlacesFromActivities() ? 'mobile.analyze.backToActivities' : 'mobile.analyze.backToAnalysis') | translate }}
       </button>
 
       @if (placesError()) {

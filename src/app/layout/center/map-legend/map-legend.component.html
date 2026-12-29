@@ -1,4 +1,4 @@
-<div data-tour="legend" class="map-legend absolute top-0 left-0 lg:bottom-0 lg:left-0 lg:right-auto lg:top-auto" (click)="openLegendDialog()" [title]="'map.search.clickForInfo' | translate">
+<div data-tour="legend" class="map-legend" [class.map-legend--difference]="isDifferenceView()" (click)="openLegendDialog()" [title]="'map.search.clickForInfo' | translate">
   <!-- Difference legend (diverging: left better ← same → right better) -->
   <div class="legend-time legend-difference" *ngIf="isDifferenceView() && differenceLegendItems().length > 0">
     <span class="legend-difference-title">

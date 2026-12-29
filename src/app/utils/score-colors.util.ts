@@ -111,6 +111,14 @@ export function buildLegendItems(config: ScoreColorConfig): ScoreLegendItem[] {
   }));
 }
 
+/** Minutes a step covers, e.g. 8 … 15; `to` is null for the last, open step. */
+export function getStepMinutes(step: ScoreColorStep): { from: number; to: number | null } {
+  return {
+    from: Math.floor(step.lowerBound / 60),
+    to: step.upperBound === null ? null : Math.floor((step.upperBound - 1) / 60),
+  };
+}
+
 export function getLegendBoundaryLabels(config: ScoreColorConfig): string[] {
   const stopThresholds = config.steps
     .map((step) => step.threshold)

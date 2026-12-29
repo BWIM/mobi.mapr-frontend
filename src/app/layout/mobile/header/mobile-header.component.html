@@ -1,0 +1,65 @@
+@if (isSearchOpen()) {
+  <!-- Covers the map: a tap next to the results closes the search. -->
+  <div class="fixed inset-0 bg-black/25" (click)="mobileUi.closePanel()" aria-hidden="true"></div>
+  <form class="relative flex h-13 items-center gap-1 bg-[var(--secondary-color)] pr-3 pl-0.5" role="search" (submit)="$event.preventDefault(); searchInput.blur()">
+    <button
+      type="button"
+      class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--primary-color)]"
+      (click)="mobileUi.closePanel()"
+      [attr.aria-label]="'mobile.header.closeSearch' | translate">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    </button>
+    <!-- 16px or more, otherwise iOS zooms into the page on focus. -->
+    <input
+      #searchInput
+      type="text"
+      enterkeyhint="search"
+      autocomplete="off"
+      class="h-11 min-w-0 flex-1 border-0 border-b border-[var(--light-primary-color)] bg-transparent px-1 text-[17px] text-[var(--primary-color)] outline-none placeholder:text-white/70 focus:border-[var(--primary-color)]"
+      [value]="query()"
+      (input)="onInput(searchInput.value)"
+      [attr.aria-label]="'mobile.header.search' | translate"
+      [placeholder]="'mobile.header.search' | translate" />
+  </form>
+  <div class="absolute inset-x-0 top-full max-h-[calc(100dvh-3.25rem-var(--mobile-bottom-inset))] overflow-y-auto overscroll-contain bg-[var(--background-color)] shadow-xl" aria-live="polite">
+    @for (result of results(); track result.label) {
+      <button type="button" class="panel-row" (click)="showPlace(result)">
+        <mat-icon aria-hidden="true">place</mat-icon>
+        <span>{{ result.label }}</span>
+      </button>
+    }
+    @if (hasNoResults()) {
+      <p class="px-4 py-3 text-base">{{ 'mobile.header.noResults' | translate }}</p>
+    }
+  </div>
+} @else {
+  <div class="flex h-13 items-center gap-1 bg-[var(--secondary-color)] pr-0.5 pl-2.5 text-[var(--primary-color)]">
+    <a
+      href="https://bw-im.de/mobimapr"
+      target="_blank"
+      [attr.title]="'rail.logoHint' | translate"
+      class="flex shrink-0 items-center gap-2">
+      <img src="assets/images/logo.png" alt="mobi.mapr" class="h-[34px] w-auto" />
+      <img src="assets/images/logo_name.png" alt="" class="h-[26px] w-auto" />
+    </a>
+    <div class="flex-1"></div>
+    @if (!inOverview()) {
+      <app-mobile-project-button class="mr-3 hidden sm:block" />
+      <button
+        type="button"
+        class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--primary-color)]"
+        (click)="openSearch()"
+        [attr.aria-label]="'mobile.header.search' | translate">
+        <mat-icon aria-hidden="true">search</mat-icon>
+      </button>
+    }
+    <button
+      type="button"
+      data-tour="tutorial-replay"
+      class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--primary-color)]"
+      (click)="mobileUi.openPanel('menu')"
+      [attr.aria-label]="'mobile.header.menu' | translate">
+      <mat-icon aria-hidden="true">more_vert</mat-icon>
+    </button>
+  </div>
+}

@@ -2,9 +2,9 @@ import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { TranslateModule } from '@ngx-translate/core';
 import { MobileUiService } from '../../../services/mobile-ui.service';
-import { ProjectNavigationService } from '../../../services/project-navigation.service';
 import { ShareAccessService } from '../../../services/share-access.service';
 
+/** Buttons at the top right of the mobile map. */
 @Component({
   selector: 'app-mobile-map-controls',
   imports: [MatIcon, TranslateModule],
@@ -13,18 +13,7 @@ import { ShareAccessService } from '../../../services/share-access.service';
   styleUrl: './mobile-map-controls.component.css',
 })
 export class MobileMapControlsComponent {
-  private mobileUi = inject(MobileUiService);
-  private projectNavigation = inject(ProjectNavigationService);
-
-  readonly hasGroup = this.projectNavigation.hasGroup;
+  protected readonly mobileUi = inject(MobileUiService);
   /** Hidden when a share disables `stats`. */
-  readonly showStats = inject(ShareAccessService).canUseStats;
-
-  openStats(): void {
-    this.mobileUi.openStats();
-  }
-
-  openGroupOverview(): void {
-    this.projectNavigation.openGroupOverview();
-  }
+  protected readonly showStats = inject(ShareAccessService).canUseStats;
 }

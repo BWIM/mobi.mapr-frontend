@@ -1,52 +1,4 @@
 <div class="flex flex-col h-dvh w-dvw overflow-hidden bg-[var(--background-color)]">
-  <!-- MOBILE HEADER - Only visible on mobile -->
-  <div class="lg:hidden h-16 bg-[var(--secondary-color)] flex items-center justify-center px-4 border-b border-[var(--background-color)] relative">
-    <button
-      type="button"
-      data-tour="tutorial-replay"
-      class="absolute left-3 top-1/2 -translate-y-1/2 flex items-center justify-center w-9 h-9 rounded-full text-[var(--primary-color)] opacity-80 hover:opacity-100 transition-opacity"
-      (click)="startTutorial()"
-      [attr.aria-label]="'tutorial.replay' | translate"
-      [title]="'tutorial.replay' | translate">
-      <mat-icon>tour</mat-icon>
-    </button>
-    <button
-      type="button"
-      class="absolute left-12 top-1/2 -translate-y-1/2 flex items-center justify-center w-9 h-9 rounded-full text-[var(--primary-color)] opacity-80 hover:opacity-100 transition-opacity"
-      (click)="openShareDialog()"
-      [attr.aria-label]="'share.open' | translate"
-      [title]="'share.open' | translate">
-      <mat-icon>share</mat-icon>
-    </button>
-
-    <a href="https://bw-im.de/mobimapr" target="_blank" [attr.title]="'rail.logoHint' | translate" class="flex items-center gap-2">
-      <img src="assets/images/logo.png" alt="Logo" class="h-10 w-auto">
-      <img src="assets/images/logo_name.png" alt="Logo Text" class="h-8 w-auto">
-    </a>
-
-    <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center text-xs text-[var(--primary-color)]"
-         role="group"
-         [attr.aria-label]="'language.select' | translate">
-      @for (lang of availableLangs; track lang.code) {
-        @if (!$first) {
-          <span class="opacity-25 select-none" aria-hidden="true">/</span>
-        }
-        <button
-          type="button"
-          class="px-1 py-1 transition-opacity duration-200 uppercase tracking-wide"
-          [class.opacity-100]="currentLang() === lang.code"
-          [class.font-semibold]="currentLang() === lang.code"
-          [class.opacity-40]="currentLang() !== lang.code"
-          [attr.aria-pressed]="currentLang() === lang.code"
-          [attr.aria-label]="lang.name"
-          [title]="lang.name"
-          (click)="switchLanguage(lang.code)">
-          {{ lang.code }}
-        </button>
-      }
-    </div>
-  </div>
-
   <!-- DESKTOP LAYOUT -->
   <div class="hidden lg:flex h-full w-full overflow-hidden">
     <!-- RAIL - Narrow left section -->
@@ -138,42 +90,35 @@
     }
   </div>
 
-  <!-- MOBILE LAYOUT -->
-  <div class="lg:hidden flex-1 flex flex-col min-h-0 relative">
+  <!-- MOBILE LAYOUT (isolated: Material overlays always lie above its layers) -->
+  <div class="lg:hidden isolate flex-1 flex flex-col min-h-0">
+    <app-mobile-header [inOverview]="showGroupOverview()" />
     @if (showGroupOverview()) {
-      <div class="flex-1 min-h-0 overflow-auto">
-        <app-group-overview (backRequested)="closeGroupOverview()"></app-group-overview>
+      <div class="flex-1 min-h-0 relative overflow-hidden">
+        <div class="h-full overflow-auto">
+          <app-group-overview (backRequested)="closeGroupOverview()"></app-group-overview>
+        </div>
+        <app-mobile-panels [inOverview]="true" />
       </div>
     } @else {
-      <div
-        class="mobile-map-container flex-1 min-h-0 overflow-hidden relative"
-        [class.mobile-map-container--filter-collapsed]="!mobileFilterExpanded()">
-        <app-center></app-center>
-        <app-mobile-map-controls />
-      </div>
-
-      @if (mobileUi.isSheetOpen()) {
-        <app-mobile-sheets />
-      }
-
-      @if (mobileFilterExpanded()) {
-        <div
-          class="fixed inset-0 z-[1001] bg-black/30 lg:hidden"
-          (click)="toggleMobileFilterPanel()"
-          aria-hidden="true"></div>
-      }
-
-      <div class="fixed bottom-0 left-0 right-0 z-[1002] pointer-events-none">
-        <div class="pointer-events-auto">
-          <app-mobile-filter-panel 
-            [isExpanded]="mobileFilterExpanded()"
-            (onClose)="toggleMobileFilterPanel()">
-          </app-mobile-filter-panel>
+      <div class="flex-1 min-h-0 relative overflow-hidden">
+        <!-- The map fills everything below the header; the controls float on top of it. -->
+        <div class="absolute inset-0 isolate">
+          <app-center></app-center>
         </div>
+        <!-- Out of the way of the on-screen keyboard while searching. -->
+        <div [class.invisible]="mobileUi.panel() === 'search'">
+          <app-mobile-map-controls />
+          <app-mobile-legend class="absolute left-0.5 z-10 bottom-[calc(74px+var(--mobile-bottom-inset))] sm:bottom-[calc(4px+var(--mobile-bottom-inset))]" />
+          <app-mobile-bottom-bar />
+        </div>
+        <app-mobile-panels />
+        @if (mobileUi.isSheetOpen()) {
+          <app-mobile-sheets />
+        }
       </div>
     }
   </div>
-
 
   <!-- The tutorial is loaded on first start, not with the dashboard. -->
   @defer (when tutorial.isActive()) {

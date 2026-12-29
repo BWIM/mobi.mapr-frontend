@@ -3,37 +3,40 @@
   display: contents;
 }
 
-/* Legend styling - responsive positioning */
 .map-legend {
   position: absolute;
-  /* Mobile: top-left */
-  top: 0;
+  bottom: 0;
   left: 0;
-  border-radius: 0 0 0.75rem 0; /* top-left rounded, others sharp */
-  /* Desktop: bottom-left (overridden by lg: classes in HTML) */
+  border-radius: 0 0.75rem 0 0.75rem; /* top-left rounded, top-right pointy, bottom-right rounded, bottom-left pointy */
   background-color: var(--background-color);
-  border-color: var(--light-primary-color);
-  border-width: 1px;
-  border-style: solid;
+  border: 1px solid var(--light-primary-color);
   box-shadow: 0 1px 5px rgba(0, 0, 0, 0.65);
-  padding: 10px;
+  padding: 14px;
   z-index: 1000;
-  min-width: auto;
+  min-width: 240px;
   cursor: pointer;
   transition: all 0.2s ease;
   overflow: visible;
 }
 
-/* Desktop: bottom-left positioning */
-@media (min-width: 1024px) {
-  .map-legend {
-    bottom: 0;
-    left: 0;
-    top: auto;
-    right: auto;
-    border-radius: 0 0.75rem 0 0.75rem; /* top-left rounded, top-right pointy, bottom-right rounded, bottom-left pointy */
-    padding: 14px;
-    min-width: 240px;
+/* Mobile has its own legend (MobileLegendComponent), except for the difference view */
+@media (max-width: 1023px) {
+  .map-legend:not(.map-legend--difference) {
+    display: none;
+  }
+
+  .map-legend--difference {
+    bottom: calc(80px + var(--mobile-bottom-inset));
+    left: 10px;
+    min-width: 0;
+    padding: 8px 10px;
+    border-radius: 0.75rem;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .map-legend--difference {
+    bottom: calc(10px + var(--mobile-bottom-inset));
   }
 }
 
@@ -41,57 +44,35 @@
   opacity: 0.9;
 }
 
-/* Quality legend (A-F letters) - vertical on mobile */
+/* Quality legend (A-F letters), desktop only */
 .legend-quality {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    "items items"
+    "best worst";
+  gap: 6px 10px;
 }
-
-@media (min-width: 1024px) {
-  .legend-quality {
-    display: grid;
-    grid-template-columns: auto auto;
-    grid-template-areas:
-      "items items"
-      "best worst";
-    gap: 6px 10px;
-  }
-  .legend-quality .legend-items { grid-area: items; }
-  .legend-quality-end--best { grid-area: best; justify-self: start; }
-  .legend-quality-end--worst { grid-area: worst; justify-self: end; }
-}
+.legend-quality .legend-items { grid-area: items; }
+.legend-quality-end--best { grid-area: best; justify-self: start; }
+.legend-quality-end--worst { grid-area: worst; justify-self: end; }
 
 /* "best ← → worst" caption so the A–F scale is self-explanatory */
 .legend-quality-end {
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.1;
   text-align: center;
   color: var(--primary-color);
   opacity: 0.85;
 }
-
-@media (min-width: 1024px) {
-  .legend-quality-end {
-    font-size: 11px;
-  }
-  .legend-quality-end--best::before { content: "← "; }
-  .legend-quality-end--worst::after { content: " →"; }
-}
+.legend-quality-end--best::before { content: "← "; }
+.legend-quality-end--worst::after { content: " →"; }
 
 .legend-items {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  gap: 10px;
   align-items: center;
   justify-content: center;
-}
-
-@media (min-width: 1024px) {
-  .legend-items {
-    flex-direction: row;
-    gap: 10px;
-  }
 }
 
 .legend-item-quality {

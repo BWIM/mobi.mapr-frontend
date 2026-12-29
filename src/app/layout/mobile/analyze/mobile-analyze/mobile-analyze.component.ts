@@ -170,8 +170,12 @@ export class MobileAnalyzeComponent implements OnDestroy {
 
       if (step === 'activities' && payload?.type === 'analyze-activities') {
         this.lastLoadedStep = step;
-        this.activitiesData.set(payload.data);
-        this.loadActivities();
+        this.teardownPlaces();
+        // Coming back from the places view, the list is still there.
+        if (payload.data !== this.activitiesData() || this.activitiesError()) {
+          this.activitiesData.set(payload.data);
+          this.loadActivities();
+        }
       } else if (step === 'places' && payload?.type === 'analyze-places') {
         this.lastLoadedStep = step;
         this.loadPlaces(payload.data);
@@ -189,7 +193,7 @@ export class MobileAnalyzeComponent implements OnDestroy {
 
   back(): void {
     this.lastLoadedStep = null;
-    this.mobileUi.backToAnalyze();
+    this.mobileUi.back();
   }
 
   openAllActivities(): void {

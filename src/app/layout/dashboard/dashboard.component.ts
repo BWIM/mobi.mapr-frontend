@@ -15,22 +15,23 @@ import { Project } from '../../interfaces/project';
 import { firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter } from 'rxjs/operators';
 import { TranslateModule } from '@ngx-translate/core';
-import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
-import { MobileFilterPanelComponent } from '../mobile-filter-panel/mobile-filter-panel.component';
 import { MobileUiService } from '../../services/mobile-ui.service';
+import { BackNavigationService } from '../../services/back-navigation.service';
 import { FeatureSelectionService } from '../../shared/services/feature-selection.service';
+import { MobileBottomBarComponent } from '../mobile/bottom-bar/mobile-bottom-bar.component';
+import { MobileHeaderComponent } from '../mobile/header/mobile-header.component';
+import { MobileLegendComponent } from '../mobile/legend/mobile-legend.component';
 import { MobileMapControlsComponent } from '../mobile/mobile-map-controls/mobile-map-controls.component';
+import { MobilePanelsComponent } from '../mobile/panels/mobile-panels.component';
 import { MobileSheetsComponent } from '../mobile/mobile-sheets/mobile-sheets.component';
 import { GroupOverviewComponent } from '../../group-overview/group-overview.component';
 import { ProjectNavigationService } from '../../services/project-navigation.service';
-import { LanguageService } from '../../services/language.service';
 import { ReturnUrlService } from '../../auth/return-url.service';
 import { URL_PARAM, shareLinkViewParams } from '../../url-state/url-params';
 import { UrlStateService } from '../../url-state/url-state.service';
 import { TutorialOverlayComponent } from '../../tutorial/tutorial-overlay.component';
 import { TutorialLayout, TutorialService } from '../../tutorial/tutorial.service';
-import { openShareDialog } from '../../shared/share-dialog/open-share-dialog';
 import { ShareAccessService } from '../../services/share-access.service';
 
 @Component({
@@ -42,16 +43,17 @@ import { ShareAccessService } from '../../services/share-access.service';
     RightComponent,
     CenterComponent,
     TranslateModule,
-    MatIconModule,
-    MobileFilterPanelComponent,
+    MobileBottomBarComponent,
+    MobileHeaderComponent,
+    MobileLegendComponent,
     MobileMapControlsComponent,
+    MobilePanelsComponent,
     MobileSheetsComponent,
     GroupOverviewComponent,
     TutorialOverlayComponent,
   ],
   templateUrl: './dashboard.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './dashboard.component.css',
 })
 export class DashboardComponent {
   private route = inject(ActivatedRoute);
@@ -64,7 +66,6 @@ export class DashboardComponent {
   readonly mobileUi = inject(MobileUiService);
   private featureSelectionService = inject(FeatureSelectionService);
   private projectNavigation = inject(ProjectNavigationService);
-  private languageService = inject(LanguageService);
   private returnUrlService = inject(ReturnUrlService);
   /** Created here (not at app start) so it reads the dashboard URL before child maps are built. */
   private urlState = inject(UrlStateService);
@@ -72,6 +73,7 @@ export class DashboardComponent {
   private destroyRef = inject(DestroyRef);
   private dialog = inject(MatDialog);
   private shareAccess = inject(ShareAccessService);
+  private backNavigation = inject(BackNavigationService);
 
   /** Matches right panel `duration-300` transition in dashboard template. */
   private static readonly RIGHT_PANEL_TRANSITION_MS = 300;
@@ -80,7 +82,6 @@ export class DashboardComponent {
 
   leftPanelExpanded = signal(true);
   rightPanelExpanded = signal(true);
-  mobileFilterExpanded = signal(false);
   showGroupOverview = signal(false);
   private hasInitialized = false;
   private tutorialAutoStartChecked = false;
@@ -90,14 +91,7 @@ export class DashboardComponent {
   /** The right panel holds stats and analyze; a share may disable both. */
   readonly hasRightPanel = computed(() => this.shareAccess.canUseStats() || this.shareAccess.canAnalyze());
 
-  currentLang = signal<string>(this.languageService.getCurrentLanguage());
-  readonly availableLangs = this.languageService.availableLanguages;
-
   constructor() {
-    this.languageService.onLanguageChange()
-      .pipe(takeUntilDestroyed())
-      .subscribe(event => this.currentLang.set(event.lang));
-
     this.featureSelectionService.selectedMapLibreFeature$
       .pipe(
         takeUntilDestroyed(),
@@ -116,6 +110,7 @@ export class DashboardComponent {
       });
 
     this.setupTutorial();
+    this.setupBackNavigation();
 
     // The map gets wider/narrower when a share hides or shows the whole right panel.
     let hadRightPanel: boolean | null = null;
@@ -128,8 +123,9 @@ export class DashboardComponent {
     });
 
     effect(() => {
-      if (!this.mobileUi.isMobile() && this.mobileUi.isSheetOpen()) {
-        this.mobileUi.closeSheet();
+      if (!this.mobileUi.isMobile()) {
+        this.mobileUi.closeAllSheets();
+        this.mobileUi.closePanel();
       }
     });
 
@@ -234,6 +230,8 @@ export class DashboardComponent {
           this.projectNavigation.leaveCurrentProject();
         }
         if (projectChanged) {
+          // Show the map of the new project instead of keeping a mobile panel in front of it.
+          this.mobileUi.closePanel();
           this.hasInitialized = false;
           this.currentProjectIdentifier = newProjectIdentifier;
         }
@@ -314,6 +312,7 @@ export class DashboardComponent {
     const project = this.projectService.project();
     const hasGroup = this.projectNavigation.hasGroup();
     if (overviewRequested && hasGroup) {
+      this.mobileUi.closePanel();
       this.showGroupOverview.set(true);
       return;
     }
@@ -326,11 +325,6 @@ export class DashboardComponent {
 
   closeGroupOverview(): void {
     this.projectNavigation.closeGroupOverview();
-  }
-
-  switchLanguage(lang: string): void {
-    this.languageService.setLanguage(lang);
-    this.currentLang.set(lang);
   }
 
   /**
@@ -431,14 +425,6 @@ export class DashboardComponent {
     return project;
   }
 
-  startTutorial(): void {
-    this.tutorial.start();
-  }
-
-  openShareDialog(): void {
-    void openShareDialog(this.dialog);
-  }
-
   private setupTutorial(): void {
     // Auto-start once for first-time external (not logged-in) visitors, after the project is shown.
     effect(() => {
@@ -470,12 +456,12 @@ export class DashboardComponent {
       }
     });
 
-    // Leave the mobile filter panel the way users expect it after the tour.
+    // Leave the mobile settings the way users expect it after the tour.
     let wasActive = false;
     effect(() => {
       const active = this.tutorial.isActive();
-      if (wasActive && !active && this.mobileFilterExpanded()) {
-        untracked(() => this.toggleMobileFilterPanel());
+      if (wasActive && !active && this.mobileUi.panel() === 'settings') {
+        untracked(() => this.mobileUi.closePanel());
       }
       wasActive = active;
     });
@@ -488,13 +474,15 @@ export class DashboardComponent {
 
     if (this.mobileUi.isMobile()) {
       if (layout.closeMobileSheet && this.mobileUi.isSheetOpen()) {
-        this.mobileUi.closeSheet();
+        this.mobileUi.closeAllSheets();
       }
       if (layout.mobileAnalyzeMain && this.mobileUi.isAnalyzeOpen() && this.mobileUi.analyzeStep() !== 'main') {
         this.mobileUi.backToAnalyze();
       }
-      if (layout.mobileFilter !== undefined && layout.mobileFilter !== this.mobileFilterExpanded()) {
-        this.toggleMobileFilterPanel();
+      if (layout.mobileSettings) {
+        this.mobileUi.openPanel('settings');
+      } else if (layout.mobileSettings === false) {
+        this.mobileUi.closePanel();
       }
       return;
     }
@@ -530,11 +518,30 @@ export class DashboardComponent {
     }, DashboardComponent.RIGHT_PANEL_TRANSITION_MS);
   }
 
-  toggleMobileFilterPanel() {
-    this.mobileFilterExpanded.update(value => !value);
-    requestAnimationFrame(() => {
-      this.mapService.getMap()?.resize();
-      this.mapService.getCompareRightMap()?.resize();
+  /** On mobile, "back" closes the tour, the panel or the sheet before it leaves the page. */
+  private setupBackNavigation(): void {
+    const unregister = [
+      this.backNavigation.register({
+        depth: this.mobileUi.depth,
+        back: () => this.mobileUi.back(),
+      }),
+      this.backNavigation.register({
+        depth: computed(() => (this.mobileUi.panel() ? 1 : 0)),
+        back: () => this.mobileUi.closePanel(),
+      }),
+      this.backNavigation.register({
+        depth: computed(() => (this.tutorial.isActive() ? 1 : 0)),
+        back: () => this.tutorial.finish(),
+      }),
+    ];
+    this.destroyRef.onDestroy(() => {
+      unregister.forEach(remove => remove());
+      this.mobileUi.closeAllSheets();
+      this.mobileUi.closePanel();
+      // On return, only the URL decides whether an analysis is open.
+      if (this.mobileUi.isMobile()) {
+        this.featureSelectionService.clearAll();
+      }
     });
   }
 }

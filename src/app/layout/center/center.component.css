@@ -259,6 +259,28 @@
   overflow: hidden !important;
 }
 
+/* Mobile: people zoom with their fingers, and the map already fills the screen.
+   The data export sits here too; it is desktop only for now. */
+@media (max-width: 1023px) {
+  :host ::ng-deep .maplibregl-ctrl-top-right {
+    display: none !important;
+  }
+
+  /* The credits stay above the floating bar … */
+  :host ::ng-deep .maplibregl-ctrl-bottom-right {
+    right: 6px;
+    bottom: calc(76px + var(--mobile-bottom-inset));
+  }
+}
+
+/* … or left of the settings button, when there is only that */
+@media (min-width: 640px) and (max-width: 1023px) {
+  :host ::ng-deep .maplibregl-ctrl-bottom-right {
+    right: 146px;
+    bottom: calc(6px + var(--mobile-bottom-inset));
+  }
+}
+
 /* Bottom-right controls: attribution above minimap */
 :host ::ng-deep .maplibregl-ctrl-bottom-right {
   display: flex !important;
@@ -273,6 +295,7 @@
   margin: 0 0 4px 0 !important;
 }
 
+/* Desktop only; mobile has MobileLayerPanelComponent */
 .layer-switcher-host {
   position: absolute;
   top: 0;
@@ -282,13 +305,11 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  /* leave room for the legend in the opposite corner */
-  max-width: calc(100% - 64px);
 }
 
-@media (min-width: 1024px) {
+@media (max-width: 1023px) {
   .layer-switcher-host {
-    max-width: none;
+    display: none;
   }
 }
 
@@ -296,7 +317,7 @@
   background-color: var(--background-color);
   border: 1px solid var(--light-primary-color);
   box-shadow: 0 1px 5px rgba(0, 0, 0, 0.65);
-  padding: 5px 6px;
+  padding: 10px;
   transition: all 0.2s ease;
   display: flex;
   flex-direction: column;
@@ -307,24 +328,12 @@
   border-radius: 0 0 0 0.75rem;
 }
 
-@media (min-width: 1024px) {
-  .layer-switcher {
-    padding: 10px;
-  }
-}
-
 .layer-switcher-segments {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
-  gap: 2px 3px;
-}
-
-@media (min-width: 1024px) {
-  .layer-switcher-segments {
-    gap: 4px;
-  }
+  gap: 4px;
 }
 
 .layer-switcher-btn-wrap {
@@ -336,23 +345,15 @@
   border-radius: 9999px;
   background: transparent;
   color: var(--primary-color);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  padding: 3px 7px;
+  padding: 4px 10px;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
-}
-
-@media (min-width: 1024px) {
-  .layer-switcher-btn {
-    font-size: 12px;
-    padding: 4px 10px;
-    gap: 4px;
-  }
 }
 
 .layer-switcher-btn--active {

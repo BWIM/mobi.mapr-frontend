@@ -1,30 +1,31 @@
-/* Stack below map zoom + fullscreen controls (see center.component.css top-right layout). */
-.mobile-map-controls {
+:host {
   position: absolute;
-  top: calc(68px + 5.25rem + 0.5rem + 3rem + 0.5rem);
-  right: 0.625rem;
-  z-index: 1001;
+  top: 6px;
+  right: 4px;
+  z-index: 10;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
 }
 
-.mobile-map-controls__btn {
-  width: 3rem;
-  height: 3rem;
-  border: none;
-  border-radius: 9999px;
-  background-color: var(--primary-color);
-  color: var(--background-color);
-  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.2);
+/* The touch area is larger than the visible circle. */
+button {
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+mat-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  transition: opacity 0.2s ease;
-}
-
-.mobile-map-controls__btn:hover {
-  opacity: 0.9;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--background-color);
+  color: var(--primary-color);
+  font-size: 20px;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
 }

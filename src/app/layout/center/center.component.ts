@@ -26,7 +26,6 @@ import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 interface LayerButtonOption {
   value: AdminLevel;
   labelKey: string;
-  shortLabelKey: string;
 }
 
 @Component({
@@ -104,10 +103,10 @@ export class CenterComponent implements OnInit, OnDestroy, AfterViewInit {
   isGettingLocation: boolean = false;
   private lastLayerFallbackToastAt = 0;
   readonly layerButtonOptions: LayerButtonOption[] = [
-    { value: 'state', labelKey: 'map.layerSwitcher.state', shortLabelKey: 'map.layerSwitcher.stateShort' },
-    { value: 'county', labelKey: 'map.layerSwitcher.county', shortLabelKey: 'map.layerSwitcher.countyShort' },
-    { value: 'municipality', labelKey: 'map.layerSwitcher.municipality', shortLabelKey: 'map.layerSwitcher.municipalityShort' },
-    { value: 'hexagon', labelKey: 'map.layerSwitcher.hexagon', shortLabelKey: 'map.layerSwitcher.hexagonShort' }
+    { value: 'state', labelKey: 'map.layerSwitcher.state' },
+    { value: 'county', labelKey: 'map.layerSwitcher.county' },
+    { value: 'municipality', labelKey: 'map.layerSwitcher.municipality' },
+    { value: 'hexagon', labelKey: 'map.layerSwitcher.hexagon' }
   ];
 
   /** Export controls on the live maps, so a share's `export` flag can hide them. */
@@ -180,7 +179,7 @@ export class CenterComponent implements OnInit, OnDestroy, AfterViewInit {
     });
 
     // Setup debounced search
-    this.geocoding.searchAsYouType(this.searchSubject).subscribe(results => {
+    this.geocoding.searchAsYouType(this.searchSubject).subscribe(({ results }) => {
       this.searchResults.set(results);
     });
 

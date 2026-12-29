@@ -118,8 +118,11 @@ export function buildGradeFilterExpression(letter: GradeLetter): unknown[] {
   return (lower ?? upper)!;
 }
 
-/** Dark or white text, whichever is readable on the given rgb()/rgba()/hex colour. */
-export function getContrastTextColor(color: string | null | undefined): string {
+/**
+ * Dark or white text, whichever is readable on the given rgb()/rgba()/hex colour.
+ * Colours with a luminance (0 … 255) above `threshold` get dark text.
+ */
+export function getContrastTextColor(color: string | null | undefined, threshold = 150): string {
   if (!color) {
     return '#ffffff';
   }
@@ -136,5 +139,5 @@ export function getContrastTextColor(color: string | null | undefined): string {
     [r, g, b] = [m[1], m[2], m[3]].map(Number);
   }
   // Perceived luminance (ITU-R BT.601)
-  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#1a1a1a' : '#ffffff';
+  return 0.299 * r + 0.587 * g + 0.114 * b > threshold ? '#1a1a1a' : '#ffffff';
 }
