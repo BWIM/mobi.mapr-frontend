@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, signal, inject, effect, untracked, computed, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
+import { Component, ElementRef, signal, inject, effect, untracked, computed, viewChild, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RailComponent } from '../rail/rail.component';
@@ -19,6 +19,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { MobileFilterPanelComponent } from '../mobile-filter-panel/mobile-filter-panel.component';
 import { MobileUiService } from '../../services/mobile-ui.service';
+import { BackNavigationService } from '../../services/back-navigation.service';
 import { FeatureSelectionService } from '../../shared/services/feature-selection.service';
 import { MobileMapControlsComponent } from '../mobile/mobile-map-controls/mobile-map-controls.component';
 import { MobileSheetsComponent } from '../mobile/mobile-sheets/mobile-sheets.component';
@@ -51,7 +52,6 @@ import { ShareAccessService } from '../../services/share-access.service';
   ],
   templateUrl: './dashboard.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './dashboard.component.css',
 })
 export class DashboardComponent {
   private route = inject(ActivatedRoute);
@@ -72,15 +72,24 @@ export class DashboardComponent {
   private destroyRef = inject(DestroyRef);
   private dialog = inject(MatDialog);
   private shareAccess = inject(ShareAccessService);
+  private backNavigation = inject(BackNavigationService);
 
   /** Matches right panel `duration-300` transition in dashboard template. */
   private static readonly RIGHT_PANEL_TRANSITION_MS = 300;
   /** Grace period after the dashboard is ready before the tour opens, so the map can render first. */
   private static readonly TUTORIAL_START_DELAY_MS = 1000;
+  /** The map reaches this far below the rounded top corners of the mobile filter panel. */
+  private static readonly PANEL_CORNER_OVERLAP_PX = 24;
 
   leftPanelExpanded = signal(true);
   rightPanelExpanded = signal(true);
   mobileFilterExpanded = signal(false);
+  private mobileFilterPanel = viewChild('mobileFilterPanel', { read: ElementRef<HTMLElement> });
+  /** Measured once the panel is rendered; starts at its usual height so the map does not jump. */
+  private collapsedPanelHeight = signal(197);
+  readonly mobileMapBottomInset = computed(
+    () => `${Math.max(0, this.collapsedPanelHeight() - DashboardComponent.PANEL_CORNER_OVERLAP_PX)}px`
+  );
   showGroupOverview = signal(false);
   private hasInitialized = false;
   private tutorialAutoStartChecked = false;
@@ -116,6 +125,8 @@ export class DashboardComponent {
       });
 
     this.setupTutorial();
+    this.setupBackNavigation();
+    this.trackCollapsedPanelHeight();
 
     // The map gets wider/narrower when a share hides or shows the whole right panel.
     let hadRightPanel: boolean | null = null;
@@ -129,7 +140,7 @@ export class DashboardComponent {
 
     effect(() => {
       if (!this.mobileUi.isMobile() && this.mobileUi.isSheetOpen()) {
-        this.mobileUi.closeSheet();
+        this.mobileUi.closeAllSheets();
       }
     });
 
@@ -234,6 +245,8 @@ export class DashboardComponent {
           this.projectNavigation.leaveCurrentProject();
         }
         if (projectChanged) {
+          // Show the map of the new project instead of keeping the mobile filter panel in front of it.
+          this.mobileFilterExpanded.set(false);
           this.hasInitialized = false;
           this.currentProjectIdentifier = newProjectIdentifier;
         }
@@ -488,7 +501,7 @@ export class DashboardComponent {
 
     if (this.mobileUi.isMobile()) {
       if (layout.closeMobileSheet && this.mobileUi.isSheetOpen()) {
-        this.mobileUi.closeSheet();
+        this.mobileUi.closeAllSheets();
       }
       if (layout.mobileAnalyzeMain && this.mobileUi.isAnalyzeOpen() && this.mobileUi.analyzeStep() !== 'main') {
         this.mobileUi.backToAnalyze();
@@ -532,9 +545,48 @@ export class DashboardComponent {
 
   toggleMobileFilterPanel() {
     this.mobileFilterExpanded.update(value => !value);
-    requestAnimationFrame(() => {
-      this.mapService.getMap()?.resize();
-      this.mapService.getCompareRightMap()?.resize();
+  }
+
+  /** On mobile, "back" closes the tour, the filter panel or the sheet before it leaves the page. */
+  private setupBackNavigation(): void {
+    const unregister = [
+      this.backNavigation.register({
+        depth: this.mobileUi.depth,
+        back: () => this.mobileUi.back(),
+      }),
+      this.backNavigation.register({
+        depth: computed(() => (this.mobileFilterExpanded() ? 1 : 0)),
+        back: () => this.mobileFilterExpanded.set(false),
+      }),
+      this.backNavigation.register({
+        depth: computed(() => (this.tutorial.isActive() ? 1 : 0)),
+        back: () => this.tutorial.finish(),
+      }),
+    ];
+    this.destroyRef.onDestroy(() => {
+      unregister.forEach(remove => remove());
+      this.mobileUi.closeAllSheets();
+      // On return, only the URL decides whether an analysis is open.
+      if (this.mobileUi.isMobile()) {
+        this.featureSelectionService.clearAll();
+      }
+    });
+  }
+
+  private trackCollapsedPanelHeight(): void {
+    effect((onCleanup) => {
+      const panel = this.mobileFilterPanel()?.nativeElement;
+      if (!panel) {
+        return;
+      }
+      const observer = new ResizeObserver(() => {
+        // 0 while the mobile layout is hidden on desktop.
+        if (!this.mobileFilterExpanded() && panel.offsetHeight > 0) {
+          this.collapsedPanelHeight.set(panel.offsetHeight);
+        }
+      });
+      observer.observe(panel);
+      onCleanup(() => observer.disconnect());
     });
   }
 }

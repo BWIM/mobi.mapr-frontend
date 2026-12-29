@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
+import { BackNavigationService } from '../services/back-navigation.service';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslateModule } from '@ngx-translate/core';
@@ -45,6 +46,8 @@ export class PublicProjectsComponent {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private catalog = injectPublicCatalog();
+  /** Lets "back" close the detail panel on mobile. */
+  private backNavigation = inject(BackNavigationService);
 
   readonly languages = this.languageService.availableLanguages;
   readonly lang = this.catalog.lang;

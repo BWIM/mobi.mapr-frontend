@@ -1,12 +1,13 @@
-<div class="mobile-filter-panel w-full bg-[var(--background-color)] rounded-t-3xl transition-all duration-300 ease-in-out overflow-hidden shadow-lg"
+<div class="mobile-filter-panel w-full bg-[var(--background-color)] rounded-t-3xl transition-all duration-300 ease-in-out overflow-hidden shadow-lg flex flex-col"
      [class.mobile-filter-panel--collapsed]="!isExpanded()"
-     [style.max-height]="isExpanded() ? 'calc(100dvh - 4rem)' : 'auto'"
+     [class.mobile-filter-panel--expanded]="isExpanded()"
      (touchstart)="onTouchStart($event)"
      (touchmove)="onTouchMove($event)"
-     (touchend)="onTouchEnd($event)">
+     (touchend)="onTouchEnd()"
+     (touchcancel)="onTouchEnd()">
   <button
     type="button"
-    class="mobile-filter-panel__handle-row touch-handle"
+    class="mobile-filter-panel__handle-row touch-handle shrink-0"
     (click)="togglePanel()"
     [attr.aria-expanded]="isExpanded()"
     [attr.aria-label]="(isExpanded() ? 'mobileFilter.search.collapse' : 'mobileFilter.search.expand') | translate">
@@ -17,12 +18,14 @@
   </button>
 
   <!-- Project selector - full width, separate from panel expand -->
-  <div class="px-4 pb-3" data-no-panel-toggle (click)="$event.stopPropagation()">
+  <div class="px-4 pb-3 touch-handle shrink-0" data-no-panel-toggle (click)="$event.stopPropagation()">
     <app-public-catalog-link class="mb-2" />
     <app-project-switcher variant="mobile" />
   </div>
 
+  <!-- Search and filters - only visible when expanded, scroll together -->
   @if (isExpanded()) {
+  <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain" data-panel-scroll>
   <div class="p-4 flex items-center gap-2">
     <mat-form-field appearance="fill" class="search-form-field flex-1 rounded-full pr-4 pl-4">
       <mat-label>{{ 'map.search.label' | translate }}</mat-label>
@@ -42,11 +45,8 @@
       </mat-autocomplete>
     </mat-form-field>
   </div>
-  }
 
-  <!-- Filter Content - Only visible when expanded -->
-  @if (isExpanded()) {
-    <div class="px-6 pb-6 space-y-6 overflow-y-auto max-h-[calc(100dvh-12rem)] relative">
+    <div class="px-6 pb-6 space-y-6 relative">
       <!-- Verkehrsmittel Filter -->
       @if (!isMapCompareMode()) {
         <div class="space-y-2" data-tour="transport-modes">
@@ -398,11 +398,11 @@
 
       <app-project-info class="block pt-6" />
     </div>
-
+  </div>
   }
 
   <!-- Static Footer Information -->
-  <div class="px-4 py-3 border-t border-[var(--primary-color)] flex items-center justify-between text-xs text-[var(--primary-color)] opacity-70">
+  <div class="shrink-0 px-4 py-3 border-t border-[var(--primary-color)] flex items-center justify-between text-xs text-[var(--primary-color)] opacity-70">
     <button 
       (click)="openCreditsDialog()"
       class="cursor-pointer hover:opacity-100 transition-opacity">

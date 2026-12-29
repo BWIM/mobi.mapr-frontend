@@ -40,8 +40,7 @@ export class MobileFilterPanelComponent implements OnDestroy {
   
   private touchStartY: number = 0;
   private touchDragging = false;
-  private readonly DRAG_THRESHOLD = 40;
-  private readonly SWIPE_THRESHOLD = 30;
+  private readonly DRAG_THRESHOLD = 30;
 
   constructor() {
     this.geocoding.searchAsYouType(this.searchSubject).subscribe(results => {
@@ -77,6 +76,8 @@ export class MobileFilterPanelComponent implements OnDestroy {
 
     this.searchQuery = label;
     this.searchResults.set([]);
+    // Show the place that was searched for.
+    this.close();
   }
 
   // Expose filter config service signals for template
@@ -175,41 +176,26 @@ export class MobileFilterPanelComponent implements OnDestroy {
     this.onClose.emit();
   }
 
+  /** Swiping up opens the panel, swiping down closes it (except on its scrolling content). */
   onTouchStart(event: TouchEvent): void {
-    if (event.touches.length > 0) {
-      this.touchStartY = event.touches[0].clientY;
-      this.touchDragging = true;
-    }
+    const inScrollArea = !!(event.target as Element).closest('[data-panel-scroll]');
+    this.touchDragging = event.touches.length === 1 && !inScrollArea;
+    this.touchStartY = event.touches[0].clientY;
   }
 
   onTouchMove(event: TouchEvent): void {
-    if (!this.touchDragging || this.isExpanded() || event.touches.length === 0) {
+    if (!this.touchDragging) {
       return;
     }
-
-    const deltaY = this.touchStartY - event.touches[0].clientY;
-    if (deltaY >= this.DRAG_THRESHOLD) {
+    const movedUp = this.touchStartY - event.touches[0].clientY;
+    const distance = this.isExpanded() ? -movedUp : movedUp;
+    if (distance >= this.DRAG_THRESHOLD) {
       this.touchDragging = false;
-      this.touchStartY = 0;
-      this.onClose.emit();
+      this.togglePanel();
     }
   }
 
-  onTouchEnd(event: TouchEvent): void {
-    if (!this.touchDragging || this.isExpanded()) {
-      this.touchStartY = 0;
-      this.touchDragging = false;
-      return;
-    }
-
-    if (event.changedTouches.length > 0 && this.touchStartY) {
-      const deltaY = this.touchStartY - event.changedTouches[0].clientY;
-      if (deltaY > this.SWIPE_THRESHOLD) {
-        this.onClose.emit();
-      }
-    }
-
-    this.touchStartY = 0;
+  onTouchEnd(): void {
     this.touchDragging = false;
   }
 

@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { Params, ResolveEnd, Router, UrlTree } from '@angular/router';
+import { GuardsCheckEnd, NavigationEnd, Params, Router, UrlTree } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { FilterConfigService, AdminLevel } from '../services/filter-config.service';
 import { MapService } from '../services/map.service';
@@ -9,6 +9,8 @@ import { DashboardSessionService } from '../services/dashboard-session.service';
 import { LanguageService } from '../services/language.service';
 import { ScoreColorsService } from '../services/score-colors.service';
 import { ShareAccessService } from '../services/share-access.service';
+import { MobileUiService } from '../services/mobile-ui.service';
+import { BackNavigationService } from '../services/back-navigation.service';
 import { ShareDefaultView } from '../interfaces/share';
 import {
   FeatureSelectionService,
@@ -90,6 +92,8 @@ export class UrlStateService {
   private scoreColors = inject(ScoreColorsService);
   private featureSelection = inject(FeatureSelectionService);
   private shareAccess = inject(ShareAccessService);
+  private mobileUi = inject(MobileUiService);
+  private backNavigation = inject(BackNavigationService);
   private destroyRef = inject(DestroyRef);
 
   private readonly pending = signal<DashboardUrlState>({});
@@ -118,19 +122,28 @@ export class UrlStateService {
     const initialUrl = this.router.currentNavigation()?.finalUrl;
     this.ingest(initialUrl ? this.router.serializeUrl(initialUrl) : this.router.url);
 
+    // Not ResolveEnd: the router skips it when only query params change, e.g. on a project switch.
     this.router.events
       .pipe(
-        filter((event): event is ResolveEnd => event instanceof ResolveEnd),
+        filter((event): event is GuardsCheckEnd => event instanceof GuardsCheckEnd),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((event) => {
         const navigation = this.router.currentNavigation();
         const ownWrite =
           navigation?.trigger === 'imperative' && navigation.extras.state?.[WRITE_MARKER] === true;
-        if (!ownWrite) {
+        if (!ownWrite && !this.isPanelStep()) {
           this.ingest(event.urlAfterRedirects);
         }
       });
+
+    // "Back" only closed a panel: the URL reached is older than the current view, so update it.
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd && this.isPanelStep()),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => this.scheduleWrite());
 
     effect(() => this.applyPendingStep());
 
@@ -148,6 +161,13 @@ export class UrlStateService {
   // ---------------------------------------------------------------------------
   // Reading
   // ---------------------------------------------------------------------------
+
+  /** The running navigation is a back/forward step that only opened or closed a panel. */
+  private isPanelStep(): boolean {
+    return (
+      this.router.currentNavigation()?.trigger === 'popstate' && this.backNavigation.lastStepStayedOnPage()
+    );
+  }
 
   private ingest(url: string): void {
     const tree = this.router.parseUrl(url);
@@ -496,7 +516,8 @@ export class UrlStateService {
     }
 
     const feature = featureRefFromFeature(this.feature1());
-    if (feature) {
+    // On mobile a feature in the URL opens the analyze sheet, so it is left out once that is closed.
+    if (feature && (!this.mobileUi.isMobile() || this.mobileUi.isAnalyzeOpen())) {
       state.feature = feature;
       if (compareMode && this.feature1Side() === 'right') {
         state.featureSide = 'right';

@@ -4,12 +4,16 @@
   aria-modal="true">
   <div
     class="absolute inset-0 bg-black/50 pointer-events-auto"
-    (click)="mobileUi.closeSheet()"></div>
+    (click)="mobileUi.closeAllSheets()"></div>
   <div
     [attr.data-tour]="mobileUi.sheet() === 'analyze' ? 'analyze' : null"
     class="relative pointer-events-auto w-full max-h-[85dvh] bg-[var(--background-color)] rounded-t-3xl shadow-2xl flex flex-col overflow-hidden"
     (click)="$event.stopPropagation()">
-    <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--primary-color)] border-opacity-20 shrink-0">
+    <div
+      class="relative flex items-center justify-between px-4 pt-4 pb-3 border-b border-[var(--primary-color)] border-opacity-20 shrink-0 touch-none"
+      appSwipeDown
+      (swipeDown)="mobileUi.closeSheet()">
+      <span class="absolute top-2 left-1/2 -translate-x-1/2 w-10 h-1 rounded-full bg-[var(--light-primary-color)]" aria-hidden="true"></span>
       <h2 class="text-lg font-semibold text-[var(--primary-color)]">{{ sheetTitle() }}</h2>
       <button
         type="button"
@@ -20,15 +24,14 @@
       </button>
     </div>
     <div class="flex-1 min-h-0 overflow-y-auto">
-      @switch (mobileUi.sheet()) {
-        @case ('stats') {
-          <div class="h-[min(70dvh,600px)] p-2">
-            <app-stats class="block h-full" />
-          </div>
-        }
-        @case ('analyze') {
-          <app-mobile-analyze />
-        }
+      @if (mobileUi.hasStatsView()) {
+        <!-- Stays alive below an analysis opened from it, so going back keeps the list as it was. -->
+        <div class="h-[min(70dvh,600px)] p-2" [class.hidden]="!mobileUi.isStatsOpen()">
+          <app-stats class="block h-full" />
+        </div>
+      }
+      @if (mobileUi.isAnalyzeOpen()) {
+        <app-mobile-analyze />
       }
     </div>
   </div>

@@ -338,7 +338,7 @@ export class TutorialService {
       // so the map stays free for zooming.
       setTimeout(() => {
         if (this.currentStep()?.awaitsAction === 'pick-place' && this.mobileUi.isSheetOpen()) {
-          this.mobileUi.closeSheet();
+          this.mobileUi.closeAllSheets();
         }
       });
       return;

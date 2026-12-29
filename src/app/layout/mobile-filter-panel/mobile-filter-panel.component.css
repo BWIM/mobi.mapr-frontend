@@ -3,6 +3,11 @@
   padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--browser-ui-bottom, 0px));
 }
 
+/* Below the mobile header (4rem); the host adds the bottom inset. */
+.mobile-filter-panel--expanded {
+  max-height: calc(100dvh - 4rem - max(env(safe-area-inset-bottom, 0px), var(--browser-ui-bottom, 0px)));
+}
+
 .mobile-filter-panel--collapsed {
   cursor: default;
 }
@@ -50,8 +55,9 @@
   opacity: 0.9;
 }
 
+/* Swiping here opens or closes the panel, so the browser must not scroll or reload instead. */
 .touch-handle {
-  touch-action: pan-y;
+  touch-action: none;
 }
 
 /* Search form field styling - pill shaped with primary background */

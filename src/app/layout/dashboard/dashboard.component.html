@@ -145,9 +145,10 @@
         <app-group-overview (backRequested)="closeGroupOverview()"></app-group-overview>
       </div>
     } @else {
+      <!-- Ends where the collapsed filter panel begins; stays that size while the panel is open. -->
       <div
-        class="mobile-map-container flex-1 min-h-0 overflow-hidden relative"
-        [class.mobile-map-container--filter-collapsed]="!mobileFilterExpanded()">
+        class="flex-1 min-h-0 overflow-hidden relative"
+        [style.margin-bottom]="mobileMapBottomInset()">
         <app-center></app-center>
         <app-mobile-map-controls />
       </div>
@@ -165,7 +166,8 @@
 
       <div class="fixed bottom-0 left-0 right-0 z-[1002] pointer-events-none">
         <div class="pointer-events-auto">
-          <app-mobile-filter-panel 
+          <app-mobile-filter-panel
+            #mobileFilterPanel
             [isExpanded]="mobileFilterExpanded()"
             (onClose)="toggleMobileFilterPanel()">
           </app-mobile-filter-panel>

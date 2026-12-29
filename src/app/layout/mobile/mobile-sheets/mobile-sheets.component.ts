@@ -3,11 +3,12 @@ import { MatIcon } from '@angular/material/icon';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MobileUiService } from '../../../services/mobile-ui.service';
 import { StatsComponent } from '../../right/stats/stats.component';
+import { SwipeDownDirective } from '../../../shared/directives/swipe-down.directive';
 import { MobileAnalyzeComponent } from '../analyze/mobile-analyze/mobile-analyze.component';
 
 @Component({
   selector: 'app-mobile-sheets',
-  imports: [MatIcon, TranslateModule, StatsComponent, MobileAnalyzeComponent],
+  imports: [MatIcon, TranslateModule, StatsComponent, MobileAnalyzeComponent, SwipeDownDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './mobile-sheets.component.html',
 })

@@ -259,6 +259,14 @@
   overflow: hidden !important;
 }
 
+/* The map reaches 24px below the rounded corners of the mobile filter panel; keep its credits above */
+@media (max-width: 1023px) {
+  :host ::ng-deep .maplibregl-ctrl-bottom-left,
+  :host ::ng-deep .maplibregl-ctrl-bottom-right {
+    bottom: 1.5rem;
+  }
+}
+
 /* Bottom-right controls: attribution above minimap */
 :host ::ng-deep .maplibregl-ctrl-bottom-right {
   display: flex !important;

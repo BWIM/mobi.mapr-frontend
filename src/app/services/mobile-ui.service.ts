@@ -6,6 +6,7 @@ import type { AllCategoriesDialogData } from '../layout/right/analyze/overlay/al
 import type { PlacesDialogData } from '../layout/right/analyze/places/places-dialog.component';
 import { AnalyzeFeatureFacadeService } from './analyze-feature-facade.service';
 import { ShareAccessService } from './share-access.service';
+import { MOBILE_MEDIA_QUERY } from '../utils/breakpoints';
 
 export type MobileSheet = 'none' | 'stats' | 'analyze';
 
@@ -15,8 +16,12 @@ export type AnalyzeSubSheetPayload =
   | { type: 'analyze-activities'; data: AllCategoriesDialogData }
   | { type: 'analyze-places'; data: PlacesDialogData };
 
-/** Matches Tailwind `lg` breakpoint (1024px). Phones and tablets use mobile layout. */
-export const MOBILE_MEDIA_QUERY = '(max-width: 1023px)';
+/** One view of the mobile sheet. Views lie on top of each other; going back shows the one below. */
+type SheetView =
+  | { sheet: 'stats' }
+  | { sheet: 'analyze'; step: 'main' }
+  | { sheet: 'analyze'; step: 'activities'; payload: AnalyzeSubSheetPayload }
+  | { sheet: 'analyze'; step: 'places'; payload: AnalyzeSubSheetPayload };
 
 @Injectable({
   providedIn: 'root',
@@ -33,28 +38,43 @@ export class MobileUiService {
     { initialValue: false },
   );
 
-  private activeSheet = signal<MobileSheet>('none');
-  private step = signal<AnalyzeStep>('main');
-  private subSheetPayload = signal<AnalyzeSubSheetPayload | null>(null);
+  /** Open views, bottom to top. Empty when no sheet is open. */
+  private readonly views = signal<readonly SheetView[]>([]);
+  private readonly topView = computed(() => this.views().at(-1) ?? null);
 
-  readonly sheet = this.activeSheet.asReadonly();
-  readonly analyzeStep = this.step.asReadonly();
-  readonly analyzeSubSheet = this.subSheetPayload.asReadonly();
-  readonly isStatsOpen = computed(() => this.activeSheet() === 'stats');
-  readonly isAnalyzeOpen = computed(() => this.activeSheet() === 'analyze');
-  readonly isSheetOpen = computed(() => this.activeSheet() !== 'none');
+  readonly sheet = computed((): MobileSheet => this.topView()?.sheet ?? 'none');
+  readonly analyzeStep = computed((): AnalyzeStep => {
+    const view = this.topView();
+    return view?.sheet === 'analyze' ? view.step : 'main';
+  });
+  readonly analyzeSubSheet = computed((): AnalyzeSubSheetPayload | null => {
+    const view = this.topView();
+    return view && 'payload' in view ? view.payload : null;
+  });
+  readonly isStatsOpen = computed(() => this.sheet() === 'stats');
+  readonly isAnalyzeOpen = computed(() => this.sheet() === 'analyze');
+  readonly isSheetOpen = computed(() => this.sheet() !== 'none');
+  /** Number of `back()` steps until the sheet is closed. */
+  readonly depth = computed(() => this.views().length);
+  /** The ranking is open, possibly below the analysis that was opened from it. */
+  readonly hasStatsView = computed(() => this.views().some((view) => view.sheet === 'stats'));
+  /** The places view was opened from the activity list, so going back leads there. */
+  readonly isPlacesFromActivities = computed(() => {
+    const below = this.views().at(-2);
+    return this.analyzeStep() === 'places' && below?.sheet === 'analyze' && below.step === 'activities';
+  });
 
   constructor() {
     // Close sheets whose feature the share disables (e.g. after a 403 from the backend).
     effect(() => {
-      const sheet = this.activeSheet();
+      const sheet = this.sheet();
       const blocked =
         (sheet === 'stats' && !this.shareAccess.canUseStats()) ||
         (sheet === 'analyze' && !this.shareAccess.canAnalyze());
       if (blocked) {
-        untracked(() => this.closeSheet());
-      } else if (this.step() === 'places' && !this.shareAccess.canUsePlaces()) {
-        untracked(() => this.backToAnalyze());
+        untracked(() => this.closeAllSheets());
+      } else if (this.analyzeStep() === 'places' && !this.shareAccess.canUsePlaces()) {
+        untracked(() => this.back());
       }
     });
   }
@@ -63,19 +83,16 @@ export class MobileUiService {
     if (!this.isMobile() || !this.shareAccess.canUseStats()) {
       return;
     }
-    this.subSheetPayload.set(null);
-    this.step.set('main');
-    this.activeSheet.set('stats');
+    this.setViews([{ sheet: 'stats' }]);
   }
 
+  /** Opens the analysis; when the ranking is open, it stays below and closing leads back to it. */
   openAnalyze(): void {
     if (!this.isMobile() || !this.shareAccess.canAnalyze()) {
       return;
     }
-    this.subSheetPayload.set(null);
-    this.step.set('main');
     this.analyzeFacade.connect();
-    this.activeSheet.set('analyze');
+    this.setViews([...this.viewsBelowAnalyze(), { sheet: 'analyze', step: 'main' }]);
   }
 
   openAnalyzeDetail(
@@ -85,27 +102,14 @@ export class MobileUiService {
     if (!this.isMobile() || !this.shareAccess.canAnalyze()) {
       return;
     }
-    if (this.activeSheet() !== 'analyze') {
-      this.analyzeFacade.connect();
-      this.activeSheet.set('analyze');
-    }
-    this.step.set(step);
-    this.subSheetPayload.set({
-      type: 'analyze-activities',
-      data,
-    });
+    this.openAnalyzeStep({ sheet: 'analyze', step, payload: { type: 'analyze-activities', data } });
   }
 
   openAnalyzePlaces(data: PlacesDialogData): void {
     if (!this.isMobile() || !this.shareAccess.canAnalyze() || !this.shareAccess.canUsePlaces()) {
       return;
     }
-    if (this.activeSheet() !== 'analyze') {
-      this.analyzeFacade.connect();
-      this.activeSheet.set('analyze');
-    }
-    this.step.set('places');
-    this.subSheetPayload.set({ type: 'analyze-places', data });
+    this.openAnalyzeStep({ sheet: 'analyze', step: 'places', payload: { type: 'analyze-places', data } });
   }
 
   /** @deprecated Use openAnalyzeDetail / openAnalyzePlaces — kept for desktop analyze mobile branches */
@@ -120,22 +124,42 @@ export class MobileUiService {
     }
   }
 
-  backToAnalyze(): void {
-    if (!this.isMobile()) {
-      return;
-    }
-    this.subSheetPayload.set(null);
-    this.step.set('main');
+  /** Goes one view back; closes the sheet when there is none below. */
+  back(): void {
+    this.setViews(this.views().slice(0, -1));
   }
 
+  /** Leaves the activity list / places and shows the start of the analysis. */
+  backToAnalyze(): void {
+    if (this.isAnalyzeOpen()) {
+      this.setViews([...this.viewsBelowAnalyze(), { sheet: 'analyze', step: 'main' }]);
+    }
+  }
+
+  /** Closes the current sheet with all its steps; the ranking below an analysis shows up again. */
   closeSheet(): void {
-    this.subSheetPayload.set(null);
-    this.step.set('main');
-    this.activeSheet.set('none');
-    this.analyzeFacade.disconnect();
+    this.setViews(this.isAnalyzeOpen() ? this.viewsBelowAnalyze() : []);
   }
 
   closeAllSheets(): void {
-    this.closeSheet();
+    this.setViews([]);
+  }
+
+  private openAnalyzeStep(view: SheetView): void {
+    if (!this.isAnalyzeOpen()) {
+      this.openAnalyze();
+    }
+    this.setViews([...this.views(), view]);
+  }
+
+  private viewsBelowAnalyze(): SheetView[] {
+    return this.views().filter((view) => view.sheet !== 'analyze');
+  }
+
+  private setViews(views: readonly SheetView[]): void {
+    this.views.set(views);
+    if (this.sheet() !== 'analyze') {
+      this.analyzeFacade.disconnect();
+    }
   }
 }
